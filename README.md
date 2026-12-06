@@ -1,5 +1,4 @@
-<!--<img src="https://rnx.su/s/ckNQqDTNRrb9r89/download/Frame_17.png">-->
-<h2 align="center">Thunder Engine</h2>
+<div align="center"><img width="640" height="160" alt="Thunder Engine Logo" src="https://github.com/user-attachments/assets/aaa59e7b-01fe-4e36-9723-8c1048087599" /></div>
 
 ------------
 <h3 align="center">
@@ -16,30 +15,29 @@ It allows you to create games with previously unseen level of flexibility and st
 <h3 align="center">
 Current state: PRODUCTION READY<br/>
 Required game engine:<br/>
-Godot 4.4.1 on STABLE branch<br/>
-Godot 4.7-custom build on UNSTABLE branch<br/>
+Godot 4.7.3-thunder (custom build) on MAIN branch<br/>
+Godot 4.4.1-stable on LEGACY branch<br/>
 </h3>
 
-You can get the custom 4.7 build with rendering patches and Opus support [here](https://github.com/Thunder-Engine-Dev/godot-thunder/releases). Using other builds for the main branch may make the game unstable.
+You can get the custom 4.7.3 build with rendering patches and Opus support [here](https://github.com/Thunder-Engine-Dev/godot-thunder/releases). Using other builds for the main branch may make the game unstable.
 
 ------------
 <h2>How to use the Engine</h2>
 
 <h3>Preparation</h3>
 
-1. Get started with the [template](https://github.com/Thunder-Engine-Dev/te-template) (stable, Godot 4.4.1) to create a new repository for your game. Make sure to choose PRIVATE visibility if you don't want your game sources to be open for everyone.
-- Use the [unstable template](https://github.com/Thunder-Engine-Dev/te-unstable-template) to try out the latest features of the engine.
+1. Get started with the [template](https://github.com/Thunder-Engine-Dev/te-unstable-template) (**main**, Godot 4.7.3-thunder) to create a new repository for your game. Make sure to choose PRIVATE visibility if you don't want your game sources to be open for everyone. **Legacy** template for Godot 4.4.1-stable can be found [here](https://github.com/Thunder-Engine-Dev/te-template). Legacy branch is unsupported.
 2. Install [Git](https://git-scm.com/downloads).
 3. Depending on the branch you chose, different software should be installed:
-- For stable branch, install [Godot Engine 4.4.1](https://godotengine.org/download/archive/4.4.1-stable/) (standard edition). If you are going to program with C#, please choose **Mono** edition.
-- For unstable branch, use the following link to download a patched Godot Engine with rendering fixes: https://github.com/Thunder-Engine-Dev/godot-thunder/releases (or [compile it yourself](https://github.com/Thunder-Engine-Dev/godot-thunder)).
+- For **main** branch, use the following link to download a patched Godot Engine with rendering fixes (4.7.3-thunder): https://github.com/Thunder-Engine-Dev/godot-thunder/releases (or [compile it yourself](https://github.com/Thunder-Engine-Dev/godot-thunder)).
+- For **legacy** branch, install [Godot Engine 4.4.1](https://godotengine.org/download/archive/4.4.1-stable/) (standard edition). If you are going to program with C#, please choose **Mono** edition.
 
 <h3>Installation</h3>
 
 1. Open a terminal or a command line in a directory where you want to store your project.<br/>
 2. Clone your project template to your computer:
 
-<code>git clone https://github.com/your-github-username/your-project-name --recursive</code><br/>
+<code>git clone --recursive https://github.com/your-github-username/your-project-name</code><br/>
 (Replace the github link there with your own github project repository link that you made in Preparation stage)<br/>
 
 3. After cloning the project, navigate to it:
@@ -49,7 +47,7 @@ You can get the custom 4.7 build with rendering patches and Opus support [here](
 4. Update the engine:
 
 <code>git submodule update --remote</code><br/>
-- If it gives an error, then enter these commands one by one: <code>cd engine</code>, <code>git reset --hard</code>, <code>cd ..</code>
+- If it gives an error, then enter these commands one by one, and then try again: <code>cd engine</code>, <code>git reset --hard</code>, <code>cd ..</code>
 
 5. Import the project to Godot Engine.
 
