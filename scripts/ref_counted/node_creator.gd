@@ -112,11 +112,14 @@ class NodeCreation extends RefCounted:
 	## Execute adding the node input to the tree[br]
 	## If you called [method NodeCreator.prepare_ins_2d] with [param ins2d] input, the function will automatically make the node 
 	## input inherit the transform properties in [InstanceNode2D][br]
-	## If [param ins2d] input, the input one will override the existing one
-	func create_2d(as_sibling: bool = false, ins2d: InstanceNode2D = null) -> NodeCreation:
+	## If [param ins2d] input, the input one will override the existing one[br]
+	## If [param parent] input, the node is added to it, regardless of [param as_sibling]
+	func create_2d(as_sibling: bool = false, ins2d: InstanceNode2D = null, parent: Node = null) -> NodeCreation:
 		if !_node: return self
 		
-		if as_sibling || (_ins2d && _ins2d.creation_force_sibling):
+		if is_instance_valid(parent):
+			parent.add_child(_node)
+		elif as_sibling || (_ins2d && _ins2d.creation_force_sibling):
 			_on.add_sibling(_node)
 		elif Scenes.current_scene:
 			Scenes.current_scene.add_child(_node)

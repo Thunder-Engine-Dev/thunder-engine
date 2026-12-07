@@ -14,4 +14,6 @@ func _physics_process(delta: float) -> void:
 		if !sprite_node is AnimatedSprite2D: return
 		var spr: AnimatedSprite2D = sprite_node as AnimatedSprite2D
 		_trail_settings.z_index = z_index
+		# Trails are drawn in the same layer as the flameball
+		_trail_settings.parent = get_parent()
 		Effect.emit_trail(spr, previous_position, _trail_settings)

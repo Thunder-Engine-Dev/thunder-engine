@@ -15,6 +15,8 @@ extends BowserAttack
 @onready var pos_flame: Marker2D = $"../PosFlame"
 @onready var pos_flame_x: float = pos_flame.position.x
 var tween_burst: Tween
+## Holds the projectiles and their trails, drawn behind Bowser
+var _back_layer: Node2D
 
 
 func start_attack() -> void:
@@ -54,7 +56,7 @@ func middle_attack() -> void:
 	tween_burst.tween_callback(func() -> void:
 		pos_flame.position.x = pos_flame_x * bowser.facing
 		Audio.play_sound(burst_sound, bowser, false)
-		NodeCreator.prepare_ins_2d(projectile_inst, bowser).create_2d().call_method(
+		NodeCreator.prepare_ins_2d(projectile_inst, bowser).create_2d(false, null, _get_back_layer()).call_method(
 			func(bf: Node2D) -> void:
 				bf.global_position = pos_flame.global_position
 				if bf is Projectile:
@@ -65,6 +67,26 @@ func middle_attack() -> void:
 					))
 		)
 	).set_delay(burst_interval)
+
+
+## Returns the layer placed before Bowser in the tree, so the fire doesn't cover the mouth animation.
+## It's created once: reordering every projectile and trail would be costly.
+## Z index isn't lowered, as it would also hide the fire behind the level.
+func _get_back_layer() -> Node2D:
+	if is_instance_valid(_back_layer):
+		return _back_layer
+	var scene: Node = Scenes.current_scene
+	# Bowser may be nested deeper in the scene
+	var anchor: Node = bowser
+	while anchor && anchor.get_parent() != scene:
+		anchor = anchor.get_parent()
+	if !anchor:
+		return null
+	_back_layer = Node2D.new()
+	_back_layer.name = &"BowserBurstLayer"
+	scene.add_child(_back_layer, true)
+	scene.move_child(_back_layer, anchor.get_index())
+	return _back_layer
 
 
 func end_attack() -> void:

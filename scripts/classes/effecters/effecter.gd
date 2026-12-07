@@ -16,6 +16,8 @@ class TrailSettings extends RefCounted:
 	var z_index: int = 0
 	var material: Material
 	var texture_filter: CanvasItem.TextureFilter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	## Node receiving the effect. Null uses the current scene.
+	var parent: Node
 	## Scene of the trail instead of [constant TRAIL], e.g. [constant TRAIL_SHRINK].
 	## Its root must be a Sprite2D with the properties of the trail script.
 	var scene: PackedScene
@@ -58,7 +60,7 @@ static func emit_trail(
 		return null
 	var config: TrailSettings = settings if settings != null else TrailSettings.new()
 	# Attach before applying world coordinates, including when the scene is transformed.
-	return NodeCreator.prepare_2d(config.scene if config.scene != null else TRAIL, sprite).create_2d().call_method(
+	return NodeCreator.prepare_2d(config.scene if config.scene != null else TRAIL, sprite).create_2d(false, null, config.parent).call_method(
 		func(effect: Sprite2D) -> void:
 			effect.global_transform = sprite.global_transform
 			effect.global_position = previous_global_position if sprite.is_physics_interpolated_and_enabled() else sprite.global_position
