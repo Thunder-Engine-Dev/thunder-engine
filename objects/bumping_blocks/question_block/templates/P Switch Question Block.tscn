@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://b61ivtew2u0gb" path="res://engine/objects/p_switch/p_switch.tscn" id="2_xo3eq"]
 [ext_resource type="Script" uid="uid://chvjy6okoognf" path="res://engine/objects/powerups/instance_powerup.gd" id="3_82t08"]
 [ext_resource type="Texture2D" uid="uid://bcn1lxv3vx4rt" path="res://engine/objects/p_switch/texture.png" id="4_i0c6y"]
+[ext_resource type="AudioStream" uid="uid://ctbors8qongh3" path="res://engine/objects/bumping_blocks/_sounds/appear.wav" id="4_uudsp"]
 
 [sub_resource type="GDScript" id="GDScript_520xu"]
 script/source = "extends ByNodeScript
@@ -12,7 +13,7 @@ func _ready() -> void:
 	node.is_once = true
 "
 
-[sub_resource type="Resource" id="Resource_7h4ml"]
+[sub_resource type="Resource" id="Resource_g2d7x"]
 resource_local_to_scene = true
 script = ExtResource("3_82t08")
 creation_nodepack = ExtResource("2_xo3eq")
@@ -25,7 +26,8 @@ atlas = ExtResource("4_i0c6y")
 region = Rect2(0, 0, 32, 32)
 
 [node name="QuestionBlockPSwitch" unique_id=304124230 instance=ExtResource("1_qcr87")]
-result = SubResource("Resource_7h4ml")
+result = SubResource("Resource_g2d7x")
+appear_sound = ExtResource("4_uudsp")
 
 [node name="ItemDisplayer" parent="Sprites" parent_id_path=PackedInt32Array(1632475222) index="2" unique_id=755681795]
 texture = SubResource("AtlasTexture_h1kne")

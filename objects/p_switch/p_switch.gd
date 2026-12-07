@@ -163,6 +163,8 @@ func _swap_coins_and_bricks() -> void:
 				brick = source_bricks[source_coins.find(j)]
 				break
 		
+		if !is_instance_valid(brick):
+			continue
 		var new_brick = brick.instantiate()
 		new_brick.global_transform = i.global_transform
 		Scenes.current_scene.add_child(new_brick)
@@ -190,6 +192,8 @@ func _swap_coins_and_bricks() -> void:
 				coin = source_coins[source_bricks.find(l)]
 				break
 		
+		if !is_instance_valid(coin):
+			continue
 		var new_coin = coin.instantiate()
 		new_coin.global_transform = k.global_transform
 		Scenes.current_scene.add_child(new_coin)
