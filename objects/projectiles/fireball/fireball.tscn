@@ -62,7 +62,9 @@ texture = SubResource("GradientTexture2D_xbek7")
 texture_scale = 0.01
 script = ExtResource("4_5ki2u")
 
+[connection signal="collided" from="." to="." method="_melt_collided_ice"]
 [connection signal="collided_floor" from="." to="." method="jump"]
+[connection signal="corrected_around" from="." to="." method="_melt_ice"]
 [connection signal="collided_wall" from="." to="." method="explode"]
 [connection signal="collided_wall" from="." to="." method="_on_collided_wall"]
 [connection signal="damaged_player" from="Attack" to="." method="explode"]

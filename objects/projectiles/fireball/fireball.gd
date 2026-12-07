@@ -1,6 +1,7 @@
 extends Projectile
 
 const explosion_effect = preload("res://engine/objects/effects/explosion/explosion.tscn")
+const ENEMY_ATTACKED = preload("res://engine/scripts/nodes/enemies/enemy_attacked.gd")
 
 @export var jumping_speed: float = -250.0
 
@@ -18,7 +19,31 @@ func jump(jspeed:float = jumping_speed) -> void:
 	super(jspeed)
 
 
+## The ice is also melted by the body's contact, as the attack shape misses a block clipped by
+## its top edge. Connected to [signal GravityBody2D.collided].
+func _melt_collided_ice() -> void:
+	for i in get_slide_collision_count():
+		_melt_ice(get_slide_collision(i))
+
+
+## Connected to [signal CorrectedCharacterBody2D.corrected_around].
+func _melt_ice(collision_info: KinematicCollision2D) -> void:
+	if belongs_to != Data.PROJECTILE_BELONGS.PLAYER:
+		return
+	var collider := collision_info.get_collider() as Node
+	if !collider || !collider.has_method(&"break_ice"):
+		return
+	var enemy_attacked: Node = ENEMY_ATTACKED.from_killing_area(collider.get_node_or_null(^"Body") as Area2D)
+	if !enemy_attacked:
+		return
+	if enemy_attacked.got_killed(Data.ATTACKERS.fireball).get(&"result", false):
+		explode()
+
+
 func explode():
+	# Several contacts may happen in the same frame
+	if is_queued_for_deletion():
+		return
 	NodeCreator.prepare_2d(explosion_effect, self).create_2d().bind_global_transform()
 	queue_free()
 

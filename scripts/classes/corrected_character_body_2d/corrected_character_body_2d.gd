@@ -5,6 +5,9 @@ signal corrected_to_floor
 signal corrected_to_floor_and_stopped
 signal corrected_to_wall
 signal corrected_to_wall_and_stopped
+## Emitted when a correction moves the body around an obstacle. [param collision] describes it,
+## since such a contact isn't reported by [method CharacterBody2D.get_slide_collision].
+signal corrected_around(collision: KinematicCollision2D)
 
 ## A kind of [CharacterBody2D] that walks with correction when moving over through 32*32 tile gap
 
@@ -84,6 +87,7 @@ func horizontal_correction(amount: int) -> void:
 				):
 					translate(Vector2(i * j, 0).rotated(global_rotation))
 					corrected_to_wall.emit()
+					corrected_around.emit(collide)
 					if local_velocity.x * j < 0:
 						local_velocity.x = 0
 						_set_local_velocity(local_velocity)
@@ -134,6 +138,7 @@ func vertical_correction(amount: int) -> void:
 			):
 				translate(Vector2(0, _translation + local_velocity.y * delta).rotated(global_rotation))
 				corrected_to_floor.emit()
+				corrected_around.emit(collide)
 				if local_velocity.y > 0:
 					local_velocity.y = 0
 					_set_local_velocity(local_velocity)

@@ -141,6 +141,7 @@ collision_mask = 4
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PowerupSolidChecker" unique_id=1332096885]
 shape = SubResource("RectangleShape2D_pwrup")
 
+[connection signal="killed_succeeded" from="Body/EnemyAttacked" to="." method="break_ice"]
 [connection signal="grab_initiated" from="GrabbableModifier" to="." method="_on_grab_initiated"]
 [connection signal="grabbed" from="GrabbableModifier" to="." method="_on_grabbed"]
 [connection signal="ungrabbed" from="GrabbableModifier" to="." method="_on_ungrabbed"]
