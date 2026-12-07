@@ -29,9 +29,8 @@ func _physics_process(delta: float) -> void:
 	var joy_name: String = Input.get_joy_name(0)
 	if old_device_name != joy_name:
 		old_device_name = joy_name
-		SettingsManager.device_name = joy_name
-		SettingsManager.device_keyboard = joy_name.is_empty()
-		if SettingsManager.device_keyboard:
+		SettingsManager.refresh_input_device()
+		if joy_name.is_empty():
 			print("Gamepad not connected, using keyboard by default.")
 		else:
 			print(SettingsManager.device_name)
@@ -41,8 +40,7 @@ func _physics_process(delta: float) -> void:
 	
 
 func _toggler() -> void:
-	SettingsManager.device_keyboard = !SettingsManager.device_keyboard
-	SettingsManager.device_name = Input.get_joy_name(0)
+	SettingsManager.choose_input_device(!SettingsManager.device_keyboard)
 	var _sfx = CharacterManager.get_sound_replace(toggle_sound, toggle_sound, "menu_toggle", false)
 	Audio.play_1d_sound(_sfx, true, { "ignore_pause": true, "bus": "1D Sound" })
 	

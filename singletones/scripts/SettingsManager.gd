@@ -66,6 +66,8 @@ var default_settings: Dictionary = {
 	"skin": "",
 	"vibration": 0.0,
 	"gamepad_hint": "",
+	# "keyboard" or "gamepad" once chosen in the Controls menu, empty to detect automatically
+	"input_device": "",
 	"custom": {},
 }
 
@@ -126,8 +128,7 @@ func _ready() -> void:
 	_load_keys()
 	_load_joy_controls()
 	load_tweaks()
-	device_name = Input.get_joy_name(0)
-	device_keyboard = device_name.is_empty()
+	refresh_input_device()
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	add_child(_mouse_timer)
 	_display_scale_timer.wait_time = 0.25
@@ -219,6 +220,19 @@ func get_gamepad_hint() -> String:
 	return "raw"
 
 
+## Picks the active input device. A connected gamepad is used unless the player has chosen the keyboard.
+func refresh_input_device() -> void:
+	device_name = Input.get_joy_name(0)
+	device_keyboard = device_name.is_empty() || settings.get("input_device", "") == "keyboard"
+
+
+## Switches the input device by the player's choice, which is kept in the settings
+func choose_input_device(is_keyboard: bool) -> void:
+	settings.input_device = "keyboard" if is_keyboard else "gamepad"
+	device_name = Input.get_joy_name(0)
+	device_keyboard = is_keyboard
+
+
 func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 	var was_using_gamepad := !device_keyboard
 	device_name = Input.get_joy_name(0)
@@ -226,6 +240,8 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 		device_keyboard = true
 		if was_using_gamepad && !connected:
 			gamepad_disconnected.emit()
+	elif settings.get("input_device", "") == "gamepad":
+		device_keyboard = false
 
 
 func _check_for_validity() -> void:
