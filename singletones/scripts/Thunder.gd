@@ -223,6 +223,7 @@ func reorder_on_top_of(node: Node, target: Node) -> void:
 class InputDisplay:
 	const GAMEPAD_ICONS_XBOX := preload("res://engine/scenes/main_menu/textures/gamepad_icons/xbox_icons.png")
 	const GAMEPAD_ICONS_PLAYSTATION := preload("res://engine/scenes/main_menu/textures/gamepad_icons/ps_icons.png")
+	const GAMEPAD_ICONS_SWITCH := preload("res://engine/scenes/main_menu/textures/gamepad_icons/switch_icons.png")
 	const GAMEPAD_ICON_CELL := 32
 	const GAMEPAD_ICON_COLUMNS := 10
 	const GAMEPAD_ICON_SHEET_WIDTH := 320
@@ -231,7 +232,7 @@ class InputDisplay:
 
 	## Returns BBCode for the currently bound input of [param action], ready to drop into a [RichTextLabel].[br]
 	## Keyboard uses the configured key name. Gamepad uses spritesheet icons when the hint style is
-	## [code]xbox[/code] or [code]playstation[/code], otherwise [code]Joy N[/code].
+	## [code]xbox[/code], [code]playstation[/code] or [code]switch[/code], otherwise [code]Joy N[/code].
 	func get_input_rich_text(action: StringName, separator: String = " / ", icon_height: String = "1em") -> String:
 		if SettingsManager.device_keyboard:
 			return _get_keyboard_input_text(action)
@@ -323,6 +324,8 @@ class InputDisplay:
 				return GAMEPAD_ICONS_XBOX
 			"playstation":
 				return GAMEPAD_ICONS_PLAYSTATION
+			"switch":
+				return GAMEPAD_ICONS_SWITCH
 			_:
 				return null
 
@@ -346,10 +349,17 @@ class InputDisplay:
 
 	func _has_gamepad_icon(joy_index: int) -> bool:
 		var hint := SettingsManager.get_gamepad_hint()
-		if hint != "xbox" && hint != "playstation":
+		if hint != "xbox" && hint != "playstation" && hint != "switch":
 			return false
 		var max_icons := 20 if hint == "playstation" else 15
-		var exceptions: Array = [-1, 5, 16, 17, 18, 19, 48, 50] if hint == "playstation" else [-1, 48, 50]
+		var exceptions: Array
+		match hint:
+			"playstation":
+				exceptions = [-1, 5, 16, 17, 18, 19, 48, 50]
+			"switch":
+				exceptions = [-1, 5, 15, 18, 19, 48, 50]
+			_:
+				exceptions = [-1, 48, 50]
 		return !(
 			(joy_index > max_icons && joy_index < 40)
 			|| joy_index > 51
