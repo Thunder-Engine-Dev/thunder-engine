@@ -29,10 +29,7 @@ func _draw() -> void:
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 	if life_time == 0 && one_shot:
-		life_time = 3
-	if life_time > 0:
-		print_verbose("[GMBody2D] Life time %s: %s" % [name, str(life_time)])
-		get_tree().create_timer(life_time, false, true).timeout.connect(_life_time_ended)
+		life_time = 3 # starts the life time timer of GeneralMovementBody2D
 	
 	timer_interval.start(interval)
 

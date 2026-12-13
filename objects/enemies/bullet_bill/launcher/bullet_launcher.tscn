@@ -34,6 +34,7 @@ visible = false
 
 [node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenEnabler2D" parent="." unique_id=492008759]
 modulate = Color(1, 1, 1, 0.0196078)
+rect = Rect2(-14, -14, 28, 28)
 enable_node_path = NodePath("../Interval")
 
 [node name="Interval" type="Timer" parent="." unique_id=523807342]

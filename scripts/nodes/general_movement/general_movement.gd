@@ -17,7 +17,13 @@ class_name GeneralMovementBody2D
 ## When [code]true[/code], moving on slopes upwards retains the diagonal speed, making slopes act as "bounce pads".
 @export var slide: bool
 ## How many seconds the enemy should live. When elapsed, disappears off-screen. 0 to disable.
-@export var life_time: float
+## Time in seconds after which the body is removed (once it is off-screen).
+## May be set both before and after the body enters the tree, the timer starts as soon as possible.
+@export var life_time: float:
+	set(value):
+		life_time = value
+		if _life_time_ready:
+			_start_life_time_timer()
 @export_group("References")
 ## Set this property to a valid Sprite2D or an AnimatedSprite2D child of this body.
 @export var sprite: NodePath
@@ -25,6 +31,9 @@ class_name GeneralMovementBody2D
 @export_node_path("VisibleOnScreenNotifier2D") var visible_on_screen_notifier := NodePath("VisibleOnScreenNotifier2D")
 
 var dir: int
+
+var _life_time_ready: bool = false
+var _life_time_started: bool = false
 
 @onready var sprite_node: Node2D = get_node_or_null(sprite)
 @onready var vis_enabler_node: VisibleOnScreenNotifier2D = get_node_or_null(visible_on_screen_enabler)
@@ -38,10 +47,6 @@ func _ready() -> void:
 	# Fix misdetection of being on wall when sloping down
 	floor_max_angle += PI/180
 	
-	if life_time > 0:
-		#assert(is_instance_valid(vis_enabler_node), "Visible On Screen Notifier/Enabler node is invalid.")
-		print_verbose("[GMBody2D] Life time %s: %s" % [name, str(life_time)])
-		get_tree().create_timer(life_time, false, true).timeout.connect(_life_time_ended)
 	
 	if force_direction:
 		dir = force_direction
@@ -89,6 +94,21 @@ func stopwatch_unpause(from_stopwatch: bool = false) -> void:
 		process_mode = Node.PROCESS_MODE_INHERIT
 	if has_node(^"Body"):
 		get_node(^"Body").process_mode = Node.PROCESS_MODE_INHERIT
+
+
+# Not _ready(): subclasses often override _ready() without calling super(), but _notification() is
+# always called for the whole script chain.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_READY && !Engine.is_editor_hint():
+		_life_time_ready = true
+		_start_life_time_timer()
+
+
+func _start_life_time_timer() -> void:
+	if _life_time_started || life_time <= 0 || !is_inside_tree(): return
+	_life_time_started = true
+	print_verbose("[GMBody2D] Life time %s: %s" % [name, str(life_time)])
+	get_tree().create_timer(life_time, false, true).timeout.connect(_life_time_ended)
 
 
 func _life_time_ended() -> void:
