@@ -44,7 +44,7 @@ func _ready() -> void:
 	Audio.play_1d_sound(CASTLE_PIPE_SUCK)
 	#var _sfx = CharacterManager.get_sound_replace(BE_HAPPY, BE_HAPPY, "bowser_be_happy", false)
 	Audio.play_1d_sound(BE_HAPPY)
-	tw.stop()
+	tw.kill()
 	castle.offset = Vector2.ZERO
 	tw = create_tween().set_trans(Tween.TRANS_SPRING)
 	tw.tween_property(castle, "scale:x", 0.18, 0.8).set_ease(Tween.EASE_OUT)

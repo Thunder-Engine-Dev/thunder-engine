@@ -31,6 +31,7 @@ func collect() -> void:
 	mus_loader.pause_music()
 	for i in Audio._music_tweens:
 		i.kill()
+	Audio._music_tweens.clear()
 	if Audio._music_channels.has(98) && is_instance_valid(Audio._music_channels[98]):
 		Audio._music_channels[98].volume_db = 0
 	else:

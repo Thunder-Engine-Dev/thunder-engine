@@ -235,7 +235,7 @@ func hurt(_external_damage_source: bool = false) -> void:
 	tween_hurt.tween_interval(invincible_duration)
 	
 	if tween_hurt_blinking:
-		tween_hurt_blinking.stop()
+		tween_hurt_blinking.kill()
 	sprite.modulate.a = 1.0
 	tween_hurt_blinking = create_tween()
 	

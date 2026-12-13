@@ -92,6 +92,7 @@ func _on_activation(player: Player) -> void:
 	mus_loader.pause_music()
 	for i in Audio._music_tweens:
 		i.kill()
+	Audio._music_tweens.clear()
 	if Audio._music_channels.has(98) && is_instance_valid(Audio._music_channels[98]):
 		_stop_music()
 	if !is_instance_valid(player): return

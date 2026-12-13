@@ -92,7 +92,7 @@ func _get_back_layer() -> Node2D:
 func end_attack() -> void:
 	super()
 	if tween_burst:
-		tween_burst.stop()
+		tween_burst.kill()
 	bowser.sprite.speed_scale = 1
 	bowser.sprite.play("default")
 	bowser.lock_movement = false
