@@ -13,6 +13,18 @@ var is_inside: bool
 
 func _ready() -> void:
 	modulate.a = 0.0
+	if faster_deletion_tw:
+		_apply_fast_deletion_text()
+
+
+## The hint label is baked with "3 SEC." — rewrite it for the "faster save deletion" tweak (0.6 s).
+func _apply_fast_deletion_text() -> void:
+	var label := get_node_or_null(^"VBoxContainer/Label") as InputRichTextLabel
+	if label == null:
+		label = get_node_or_null(^"Label") as InputRichTextLabel
+	if label == null: return
+	label.input_template = label.input_template.replace("3 SEC", "0.6 SEC")
+	label.update_text()
 
 func _physics_process(delta: float) -> void:
 	if !is_inside: return
