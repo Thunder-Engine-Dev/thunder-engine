@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 	if !duration.is_stopped() && \
 		duration.time_left > 0.0 && \
 		duration.time_left < 1.5 && \
-		_music_faded < 2 \
+		_music_faded < 2 && \
 		_metadata_get_p_count() <= 1:
 			_music_faded = 2
 			var pl: Player = Thunder._current_player
