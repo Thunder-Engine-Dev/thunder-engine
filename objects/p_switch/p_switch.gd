@@ -4,6 +4,7 @@ signal activated
 signal timed_out
 
 const P_SWITCH_RUNOUT = preload("res://engine/objects/p_switch/p_switch_runout.wav")
+const P_SWITCH_METADATA = "P_SWITCH_COUNT"
 
 @export var is_once: bool
 @export var source_coins: Array[PackedScene] = [preload("res://engine/objects/items/coin/coin.tscn")]
@@ -39,7 +40,8 @@ func _physics_process(delta: float) -> void:
 	if !duration.is_stopped() && \
 		duration.time_left > 0.0 && \
 		duration.time_left < 2 && \
-		_music_faded == 0:
+		_music_faded == 0 && \
+		_metadata_get_p_count() <= 1:
 			_music_faded = 1
 			var _snd = CharacterManager.get_sound_replace(P_SWITCH_RUNOUT, P_SWITCH_RUNOUT, "bonus_run_out", false)
 			Audio.play_1d_sound(_snd, false)
@@ -47,7 +49,8 @@ func _physics_process(delta: float) -> void:
 	if !duration.is_stopped() && \
 		duration.time_left > 0.0 && \
 		duration.time_left < 1.5 && \
-		_music_faded < 2:
+		_music_faded < 2 \
+		_metadata_get_p_count() <= 1:
 			_music_faded = 2
 			var pl: Player = Thunder._current_player
 			if pl && !pl.is_starman():
@@ -71,7 +74,10 @@ func active() -> void:
 	)
 	Audio.play_sound(_sfx, self)
 	duration.start()
-	_swap_coins_and_bricks.call_deferred()
+	
+	if _metadata_get_p_count() <= 0:
+		_swap_coins_and_bricks.call_deferred()
+	_metadata_add_p_count(1)
 	
 	if is_once:
 		await get_tree().create_timer(1.5, false, true).timeout
@@ -105,6 +111,7 @@ func _on_activation(player: Player) -> void:
 
 
 func _on_duration_timeout() -> void:
+	_metadata_add_p_count(-1)
 	if sprite.animation == &"default":
 		return
 	if !is_once:
@@ -113,14 +120,16 @@ func _on_duration_timeout() -> void:
 		collision_shape_activator.set_deferred(&"disabled", false)
 	timed_out.emit()
 	sprite.play(&"default")
-	_swap_coins_and_bricks.call_deferred()
-	_stop_music()
+	if _metadata_get_p_count() <= 0:
+		_swap_coins_and_bricks.call_deferred()
+		_stop_music()
 	if !duration.is_stopped():
 		duration.stop()
 	
 	var player = Thunder._current_player
 	if !is_instance_valid(player): return
 	if player.completed: return
+	if _metadata_get_p_count() > 0: return
 	if player.died.is_connected(_stop_music):
 		player.died.disconnect(_stop_music)
 	_music_faded = 0
@@ -199,3 +208,15 @@ func _swap_coins_and_bricks() -> void:
 		new_coin.global_transform = k.global_transform
 		Scenes.current_scene.add_child(new_coin)
 		k.queue_free()
+
+## Function that adds the specified amount to the current scene's P-Count metadata.
+## P-Count should be used to check how many P-Switches are currently active.
+func _metadata_add_p_count(amount: int = 1) -> void:
+	var new_metadata: int = _metadata_get_p_count() + amount
+	if new_metadata < 0: new_metadata = 0
+	Scenes.current_scene.set_meta(P_SWITCH_METADATA, new_metadata)
+
+## Function that returns the current scene's P-Count metadata.
+## P-Count should be used to check how many P-Switches are currently active.
+func _metadata_get_p_count() -> int:
+	return Scenes.current_scene.get_meta(P_SWITCH_METADATA, 0)
