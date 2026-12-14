@@ -5,7 +5,11 @@ signal physics_interpolation_reset
 
 var stop_blocking_edges: bool
 
+## Forces XScroll to be disabled if this is set to true.
 @export var force_xscroll_off: bool = false
+## Forces the camera to stop following the player if this is set to true.
+## This does not automatically prevent players from moving off-screen.
+@export var halt_follow_player: bool = false
 @export_subgroup("Autoscroll")
 @export var stop_blocking_on_complete: bool = true
 @export var enable_left_border_death: bool = true
@@ -56,7 +60,8 @@ func teleport(sync_position_only = false, reset_interpolation: bool = false) -> 
 	player = Thunder._current_player
 	if player && player.is_queued_for_deletion(): return
 	if !par is PathFollow2D && player:
-		global_position = player.global_position
+		if !halt_follow_player:
+			global_position = player.global_position
 		if reset_interpolation:
 			reset_physics_interpolation()
 			_xscroll = 0
