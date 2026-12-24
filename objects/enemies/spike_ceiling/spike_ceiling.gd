@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 			_falling_vel = 0
 			Thunder._current_camera.shock_smooth(10, 5)
 			Audio.play_1d_sound(FALL)
-			await Thunder.timer(2.0).timeout
+			await Thunder.timer(reabilitation_delay).timeout
 			_state = 4
 	elif _state == 4:
 		position = position.move_toward(init_pos, reabilitation_speed * delta)
