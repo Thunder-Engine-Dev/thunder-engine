@@ -39,14 +39,6 @@ region = Rect2(192, 0, 64, 68)
 atlas = ExtResource("2_3s0r0")
 region = Rect2(256, 0, 64, 68)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_cqy7w"]
-atlas = ExtResource("2_3s0r0")
-region = Rect2(320, 0, 64, 68)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_womy0"]
-atlas = ExtResource("2_3s0r0")
-region = Rect2(384, 0, 64, 68)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_ar6tw"]
 atlas = ExtResource("2_3s0r0")
 region = Rect2(0, 0, 64, 68)
@@ -79,10 +71,10 @@ animations = [{
 "texture": SubResource("AtlasTexture_td6we")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_cqy7w")
+"texture": SubResource("AtlasTexture_ssmky")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_womy0")
+"texture": SubResource("AtlasTexture_ypk75")
 }],
 "loop": 0,
 "name": &"blink",
@@ -108,7 +100,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"smile",
-"speed": 6.0
+"speed": 8.0
 }]
 
 [node name="Thwomp" type="CharacterBody2D" unique_id=154382084]
@@ -121,7 +113,7 @@ gravity_scale = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1895098196]
 visible = false
-position = Vector2(0.5, 1)
+position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_wdt3b")
 
 [node name="Body" type="Area2D" parent="." unique_id=2139936472]
@@ -130,7 +122,7 @@ collision_layer = 2
 collision_mask = 5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=1328925941]
-position = Vector2(0.5, 1)
+position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_wdt3b")
 
 [node name="EnemyAttacked" type="Node" parent="Body" unique_id=1700449587]
@@ -167,6 +159,7 @@ collision_mask = 32
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1692084714]
 sprite_frames = SubResource("SpriteFrames_amu35")
+autoplay = "default"
 
 [node name="Blink" type="Timer" parent="." unique_id=445851292]
 wait_time = 3.0

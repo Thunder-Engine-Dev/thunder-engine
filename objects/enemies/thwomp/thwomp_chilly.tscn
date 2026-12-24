@@ -10,6 +10,9 @@
 [ext_resource type="Script" uid="uid://bewpdwt6me7u6" path="res://engine/objects/enemies/thwomp/scripts/cool_animation.gd" id="5_m8w4s"]
 [ext_resource type="Script" uid="uid://wkyf4duinacx" path="res://engine/objects/enemies/thwomp/scripts/Sprite3.gd" id="8_5cqj4"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8qss2"]
+size = Vector2(47, 62)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_j7nb4"]
 atlas = ExtResource("2_2rus1")
 region = Rect2(0, 0, 64, 68)
@@ -193,21 +196,18 @@ animations = [{
 }]
 
 [node name="ThwompChilly" unique_id=352570667 instance=ExtResource("1_tu3pw")]
-platform_on_leave = 2
 script = ExtResource("2_fpapu")
 max_falling_speed = 2400.0
 
-[node name="EnemyAttacked" parent="Body" parent_id_path=PackedInt32Array(2139936472) index="1" unique_id=1700449587]
-killing_immune = {
-"beetroot": true,
-"boomerang": false,
-"fireball": true,
-"hammer": false,
-"iceball": true,
-"shell": true,
-"shell_defence": 99
-}
-frozen_enabled = false
+[node name="CollisionShape2D" parent="." index="0" unique_id=1895098196]
+position = Vector2(0.5, 1)
+shape = SubResource("RectangleShape2D_8qss2")
+metadata/_edit_pinned_properties_ = [&"position"]
+
+[node name="CollisionShape2D" parent="Body" parent_id_path=PackedInt32Array(2139936472) index="0" unique_id=1328925941]
+position = Vector2(0.5, 1)
+shape = SubResource("RectangleShape2D_8qss2")
+metadata/_edit_pinned_properties_ = [&"position"]
 
 [node name="LeftExplosion" parent="." index="2" unique_id=1932374409]
 collide_with_areas = true
