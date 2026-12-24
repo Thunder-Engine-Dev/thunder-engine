@@ -101,7 +101,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"smile",
-"speed": 10.0
+"speed": 8.0
 }]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vn8en"]
@@ -192,7 +192,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"smile",
-"speed": 10.0
+"speed": 8.0
 }]
 
 [node name="ThwompChilly" unique_id=352570667 instance=ExtResource("1_tu3pw")]
@@ -226,6 +226,7 @@ script = ExtResource("5_m8w4s")
 [node name="Sprite3" type="AnimatedSprite2D" parent="Sprite" index="1" unique_id=1363304932]
 modulate = Color(1, 1, 1, 0.196078)
 sprite_frames = SubResource("SpriteFrames_euflt")
+autoplay = "default"
 script = ExtResource("8_5cqj4")
 
 [node name="LeftIcicle" type="Marker2D" parent="." index="8" unique_id=1156232951]

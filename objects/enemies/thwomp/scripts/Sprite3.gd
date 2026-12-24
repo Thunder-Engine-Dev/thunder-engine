@@ -8,4 +8,4 @@ func _on_sprite_frame_changed() -> void:
 
 
 func _on_sprite_animation_changed() -> void:
-	animation = spr.animation
+	play(spr.animation)
