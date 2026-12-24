@@ -54,6 +54,7 @@ func change_music_on_ready():
 	var music_loader = get_node_or_null(music_loader_ref)
 	if !music_loader:
 		printerr("[CamArea] Can't resolve the MusicLoader node")
+	if music_loader.play_globally != music_loader.GLOBAL_TYPE.CHECK_FOR_ONETIME_BLOCKS: return
 	else:
 		if !Audio._music_channels.get(music_loader.channel_id) || \
 		music_loader.music[set_music_index] != Audio._music_channels.get(music_loader.channel_id).stream:
