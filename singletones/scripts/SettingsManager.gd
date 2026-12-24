@@ -119,6 +119,8 @@ signal data_loaded(id: String)
 
 var _default_tps: int = Engine.physics_ticks_per_second
 var _current_mouse_pos: Vector2
+var _last_jump_press: InputEvent
+var consumed_menu_jump: StringName
 
 @onready var _mouse_timer := Timer.new()
 @onready var _display_scale_timer := Timer.new()
@@ -710,7 +712,35 @@ func get_key_label(action: String) -> String:
 	return _event
 
 
+func _jump_action() -> StringName:
+	var player := Thunder._current_player
+	return player.control.jump if player else &"m_jump"
+
+
+func consume_menu_jump(accept: StringName) -> void:
+	if !Input.is_action_just_pressed(accept):
+		return
+	var jump := _jump_action()
+	if Input.is_action_just_pressed(jump) && _last_jump_press && _last_jump_press.is_action_pressed(accept):
+		consumed_menu_jump = jump
+		return
+	# During death the old player is gone. Check the held key even if the
+	# confirmation was polled without a matching _input event.
+	if !Thunder._current_player && Input.is_action_pressed(jump):
+		for key in InputMap.action_get_events(accept):
+			if key is InputEventKey && key.is_action(jump) && Input.is_key_pressed(key.keycode):
+				consumed_menu_jump = jump
+				return
+
+
 func _input(event: InputEvent) -> void:
+	# A menu can replace the player while the confirmation button is still held.
+	if event.is_pressed() && !event.is_echo() && event.is_action_pressed(_jump_action()):
+		_last_jump_press = event
+		consumed_menu_jump = &""
+	elif consumed_menu_jump != &"" && event.is_action_released(consumed_menu_jump):
+		consumed_menu_jump = &""
+
 	if event is InputEventMouseButton && game_focused:
 		if event.is_pressed():
 			_current_mouse_pos = get_tree().root.get_mouse_position()

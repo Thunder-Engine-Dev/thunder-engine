@@ -27,6 +27,8 @@ func _handle_focused(focus: bool) -> void:
 
 ## Called when this item has been selected, extend this
 func _handle_select(mouse_input: bool = false) -> void:
+	if !mouse_input:
+		SettingsManager.consume_menu_jump(trigger_action)
 	menu_selected.emit()
 	_play_sound()
 

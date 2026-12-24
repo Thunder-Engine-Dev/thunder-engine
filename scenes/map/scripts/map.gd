@@ -66,6 +66,7 @@ func _physics_process(delta: float) -> void:
 	if !get_node(player).current_marker: return
 	if !get_node(player).current_marker.level: return
 	if is_fading: return
+	if SettingsManager.consumed_menu_jump == &"m_jump": return
 	if !Input.is_action_just_pressed(&"m_jump"): return
 	player_entered_level.emit()
 	is_fading = true

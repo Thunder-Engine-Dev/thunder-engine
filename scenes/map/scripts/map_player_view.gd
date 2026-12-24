@@ -15,6 +15,7 @@ var current_marker: MapPlayerMarker
 var ex: int = 1
 var is_faster: bool = false
 var fast_forwarding: bool = false
+var _resume_frame: int = -1
 
 var loop_offset_behavior_script: GDScript
 
@@ -24,6 +25,7 @@ var loop_offset_behavior_script: GDScript
 @onready var bubbles = $Player/bubbles
 
 func _ready() -> void:
+	Scenes.custom_scenes.pause.unpaused.connect(_on_pause_unpaused)
 	# Sets powerup state to sprite
 	var _suit: PlayerSuit
 	if Thunder._current_player_state != null:
@@ -58,8 +60,13 @@ func _physics_process(delta: float) -> void:
 	_process_fastforward(delta)
 
 
+func _on_pause_unpaused() -> void:
+	if Input.is_action_just_pressed(&"ui_accept"):
+		_resume_frame = Engine.get_physics_frames()
+
+
 func _process_fastforward(delta) -> void:
-	if !is_faster:
+	if !is_faster && Engine.get_physics_frames() != _resume_frame:
 		if Input.is_action_just_pressed(&"m_jump") || Input.is_action_just_pressed(&"m_attack"):
 			is_faster = true
 			map.player_fast_forwarded.emit()

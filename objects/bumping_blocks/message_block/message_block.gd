@@ -77,6 +77,7 @@ func show_message() -> void:
 
 func hide_message() -> void:
 	if !is_instance_valid(box): return
+	SettingsManager.consume_menu_jump(&"ui_accept")
 	message_hidden.emit()
 	
 	var tw = get_tree().create_tween().bind_node(box)

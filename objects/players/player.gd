@@ -338,9 +338,12 @@ func control_process() -> void:
 		Input.is_action_pressed(control.left) && \
 		Input.is_action_pressed(control.right)
 	up_down = Input.get_axis(control.up, control.down)
-	jumping = int(Input.is_action_pressed(control.jump)) \
-		+ int(Input.is_action_just_pressed(control.jump))
-	jumped = Input.is_action_just_pressed(control.jump)
+	if SettingsManager.consumed_menu_jump == control.jump:
+		jumping = 0
+		jumped = false
+	else:
+		jumped = Input.is_action_just_pressed(control.jump)
+		jumping = int(Input.is_action_pressed(control.jump)) + int(jumped)
 	if Input.is_action_pressed(control.run):
 		running_grace = suit.physics_config.walk_running_grace_time
 	running = running_grace > 0.0 && !_autorun_tweak || \
