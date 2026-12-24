@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://b3jqtum7vjukj"]
+
+[ext_resource type="Texture2D" uid="uid://bmasn65vobox6" path="res://engine/tilesets/overworld/gfx/tree_animated.png" id="1_fjymv"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ee0id"]
+atlas = ExtResource("1_fjymv")
+region = Rect2(0, 0, 36, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tkesj"]
+atlas = ExtResource("1_fjymv")
+region = Rect2(36, 0, 36, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c36yd"]
+atlas = ExtResource("1_fjymv")
+region = Rect2(72, 0, 36, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u7657"]
+atlas = ExtResource("1_fjymv")
+region = Rect2(108, 0, 36, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oa8jt"]
+atlas = ExtResource("1_fjymv")
+region = Rect2(144, 0, 36, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7imai"]
+atlas = ExtResource("1_fjymv")
+region = Rect2(180, 0, 36, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7k5ki"]
+atlas = ExtResource("1_fjymv")
+region = Rect2(216, 0, 36, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p6jda"]
+atlas = ExtResource("1_fjymv")
+region = Rect2(252, 0, 36, 96)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_wy1ag"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ee0id")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tkesj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c36yd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u7657")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oa8jt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7imai")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7k5ki")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p6jda")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 8.0
+}]
+
+[node name="TreeAnimated" type="AnimatedSprite2D" unique_id=440107223]
+position = Vector2(-18, -80)
+sprite_frames = SubResource("SpriteFrames_wy1ag")
+autoplay = "default"
+centered = false
