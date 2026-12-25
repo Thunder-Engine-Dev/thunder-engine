@@ -70,7 +70,14 @@ func toggle(no_resume: bool = false, no_sound_effect: bool = false) -> void:
 		if _prev_mouse_mode != Input.MOUSE_MODE_VISIBLE:
 			SettingsManager.hide_mouse()
 	
-	get_tree().paused = opened if !_no_unpause else true
+	if opened || _no_unpause:
+		get_tree().paused = true
+	elif Engine.is_in_physics_frame():
+		# The paused physics server skipped flush_queries(). Resuming before
+		# step() would queue the same bodies twice, even with call_deferred().
+		Thunder._connect(get_tree().process_frame, _resume_tree, CONNECT_ONE_SHOT)
+	else:
+		get_tree().paused = false
 	_set_screen_keep_on(!opened)
 	v_box_container.focused = false
 
@@ -80,6 +87,11 @@ func toggle(no_resume: bool = false, no_sound_effect: bool = false) -> void:
 	v_box_container.focused = opened
 	options.focused = false
 	controls_scene.unfocus_all_menus()
+
+
+func _resume_tree() -> void:
+	if !opened && !_no_unpause:
+		get_tree().paused = false
 
 
 func reset_state() -> void:
@@ -176,6 +188,7 @@ func _can_autopause() -> bool:
 
 
 func _on_scene_changed(to: Node) -> void:
+	Thunder._disconnect(get_tree().process_frame, _resume_tree)
 	_no_unpause = false
 	if to is Stage2D && SettingsManager.settings.autopause:
 		await Scenes.current_scene.stage_ready
