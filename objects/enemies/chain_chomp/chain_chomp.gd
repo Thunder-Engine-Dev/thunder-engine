@@ -30,6 +30,7 @@ var tween: Tween
 
 var _is_ready: bool
 var _rest: SceneTreeTimer
+var _attack_preparation: SceneTreeTimer
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var visible_enabler: VisibleOnScreenEnabler2D = $VisibleOnScreenEnabler2D
@@ -94,7 +95,8 @@ func _walk() -> void:
 		dir = int(signf(speed.x))
 	
 	var posx: float = global_transform.affine_inverse().basis_xform(global_position).x
-	if is_on_wall() || (!_rest && ((dir < 0 && posx < pile_pos.x - walking_range) || (dir > 0 && posx > pile_pos.x + walking_range))):
+	var past_limit := (dir < 0 && posx < pile_pos.x - walking_range) || (dir > 0 && posx > pile_pos.x + walking_range)
+	if !_rest && (is_on_wall() || past_limit):
 		var speed_x: float = speed.x
 		
 		vel_set_x(0)
@@ -109,9 +111,11 @@ func _walk() -> void:
 
 
 func _attacking_pre(player: Player) -> void:
-	if step != 1: return
+	if step != 1 || _attack_preparation: return
 	visible_enabler.enable_node_path = ^"."
-	await get_tree().create_timer(attacking_preparation_duration, false, true).timeout
+	_attack_preparation = get_tree().create_timer(attacking_preparation_duration, false, true)
+	await _attack_preparation.timeout
+	_attack_preparation = null
 	pos_when_attack = global_position
 	if is_instance_valid(player): pos_to_attack = player.global_position
 	step = 2
