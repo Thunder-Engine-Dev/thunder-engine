@@ -13,7 +13,7 @@ const DEFAULT_STOMP = preload("res://engine/objects/enemies/_sounds/stomp.wav")
 const DEFAULT_BUMP = preload("res://engine/objects/bumping_blocks/_sounds/bump.wav")
 
 const ICEBLOCK_PATH = "res://engine/objects/items/ice_block/ice_block.tscn"
-# Cannot preload: ice_block.tscn references this script (circular). Cached + warmed instead.
+# Load once at runtime: the ice block itself references this script.
 static var _iceblock_scene: PackedScene
 
 @export_category("EnemyAttacked")
@@ -181,34 +181,14 @@ func _ready() -> void:
 	):
 		_ice_sprite = _center.get_node_or_null(_center.sprite)
 	
-	if frozen_enabled:
-		_initialize_iceblock()
-
-
-static func _initialize_iceblock() -> void:
-	if _iceblock_scene:
-		return
-	if Thunder.is_single_threaded() || ResourceLoader.has_cached(ICEBLOCK_PATH):
-		_iceblock_scene = ResourceLoader.load(ICEBLOCK_PATH) as PackedScene
-		return
-	match ResourceLoader.load_threaded_get_status(ICEBLOCK_PATH):
-		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-			ResourceLoader.load_threaded_request(ICEBLOCK_PATH, "PackedScene", true)
-		ResourceLoader.THREAD_LOAD_LOADED:
-			_iceblock_scene = ResourceLoader.load_threaded_get(ICEBLOCK_PATH) as PackedScene
+	if frozen_enabled && !_iceblock_scene:
+		_get_iceblock_scene()
 
 
 static func _get_iceblock_scene() -> PackedScene:
-	if _iceblock_scene:
-		return _iceblock_scene
-	if Thunder.is_single_threaded():
-		_iceblock_scene = ResourceLoader.load(ICEBLOCK_PATH) as PackedScene
-		return _iceblock_scene
-	if ResourceLoader.load_threaded_get_status(ICEBLOCK_PATH) == ResourceLoader.THREAD_LOAD_LOADED:
-		_iceblock_scene = ResourceLoader.load_threaded_get(ICEBLOCK_PATH) as PackedScene
-	else:
-		# Sync fallback if freeze races ahead of the warm load (load waits on in-progress requests).
-		_iceblock_scene = ResourceLoader.load(ICEBLOCK_PATH) as PackedScene
+	if !_iceblock_scene:
+		# A threaded warm-up can leave pending dependency loads on level exit.
+		_iceblock_scene = ResourceLoader.load(ICEBLOCK_PATH, "PackedScene") as PackedScene
 	return _iceblock_scene
 
 

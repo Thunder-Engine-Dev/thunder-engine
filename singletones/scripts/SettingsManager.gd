@@ -152,6 +152,11 @@ func _ready() -> void:
 	InputMap.action_add_event(&"asws_restart", event)
 
 
+func _exit_tree() -> void:
+	# Release the display server's cursor texture while the renderer is still alive.
+	Input.set_custom_mouse_cursor(null)
+
+
 ## Returns a ProjectSettings "tweak" located in path "application/thunder_settings/tweaks"
 func get_tweak(tweak_name: String, default_value: Variant = null) -> Variant:
 	return ProjectSettings.get_setting("application/thunder_settings/tweaks/" + tweak_name, default_value)

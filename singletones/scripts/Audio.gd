@@ -72,7 +72,58 @@ func _init() -> void:
 
 func _ready() -> void:
 	Scenes.pre_scene_changed.connect(_stop_all_musics_scene_changed)
+	var root := get_tree().root
+	root.tree_exiting.connect(_shutdown_audio.bind(root), CONNECT_ONE_SHOT)
 	_apply_default_effects()
+
+
+func _shutdown_audio(root: Window) -> void:
+	const MIX_BLOCK_FRAMES := 512.0
+	const USEC_PER_SEC := 1_000_000.0
+	const SHUTDOWN_TIMEOUT_USEC := 250_000
+
+	# The scene, viewport and autoloads can each own players, including paused ones.
+	var stopped := false
+	var stack: Array[Node] = [root]
+	while !stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is AudioStreamPlayer:
+			var player := node as AudioStreamPlayer
+			if player.has_stream_playback():
+				player.stop()
+				stopped = true
+		elif node is AudioStreamPlayer2D:
+			var player := node as AudioStreamPlayer2D
+			if player.has_stream_playback():
+				player.stop()
+				stopped = true
+		elif node is AudioStreamPlayer3D:
+			var player := node as AudioStreamPlayer3D
+			if player.has_stream_playback():
+				player.stop()
+				stopped = true
+		if node.get_child_count() > 0:
+			stack.append_array(node.get_children())
+	if !stopped || OS.has_feature("web"):
+		return
+
+	var mix_rate := AudioServer.get_mix_rate()
+	if mix_rate <= 0.0:
+		return
+
+	# stop() queues deletion for the mixer. Driver callbacks can be shorter than
+	# Godot's 512-frame mix block. Never wait indefinitely for a suspended device.
+	var start := Time.get_ticks_usec()
+	var deadline := start + SHUTDOWN_TIMEOUT_USEC
+	var target_mix := start + MIX_BLOCK_FRAMES * USEC_PER_SEC / mix_rate
+	while true:
+		var now := Time.get_ticks_usec()
+		if now >= deadline:
+			break
+		var last_mix := now - AudioServer.get_time_since_last_mix() * USEC_PER_SEC
+		if last_mix >= target_mix:
+			break
+		OS.delay_msec(1)
 
 
 func _physics_process(delta) -> void:
