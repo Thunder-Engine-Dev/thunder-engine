@@ -22,30 +22,33 @@ var to_bump: Array[Node2D]
 var ooawel: bool
 
 func _ready() -> void:
-	(func():
-		visible = false
-		for i in 2:
-			await get_tree().physics_frame
-		
-		for i in get_overlapping_bodies():
-			go_on = true
-			if i.has_method(&"got_bumped"):
-				to_bump.append(i)
-		for i in get_overlapping_areas():
-			go_on = true
-			if i.has_method(&"got_bumped"):
-				to_bump.append(i)
-		for i in obstacle.get_overlapping_bodies():
-			go_on = false
-		if go_on:
-			visible = true
-			body.scale = Vector2(0.02, 0.02)
-			enemy_attacked.stomping_enabled = true
-		else:
-			queue_free()
-			return
-	).call_deferred()
-	
+	visible = false
+	# Wait two physics frames for overlaps. Freeing the icicle cancels either connection.
+	get_tree().physics_frame.connect(_queue_surface_check, CONNECT_ONE_SHOT)
+
+
+func _queue_surface_check() -> void:
+	get_tree().physics_frame.connect(_check_surface, CONNECT_ONE_SHOT)
+
+
+func _check_surface() -> void:
+	for i in get_overlapping_bodies():
+		go_on = true
+		if i.has_method(&"got_bumped"):
+			to_bump.append(i)
+	for i in get_overlapping_areas():
+		go_on = true
+		if i.has_method(&"got_bumped"):
+			to_bump.append(i)
+	for i in obstacle.get_overlapping_bodies():
+		go_on = false
+	if go_on:
+		visible = true
+		body.scale = Vector2(0.02, 0.02)
+		enemy_attacked.stomping_enabled = true
+	else:
+		queue_free()
+
 
 func _physics_process(delta: float) -> void:
 	var rect: float = sprite_2d.region_rect.position.y
