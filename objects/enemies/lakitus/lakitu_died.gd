@@ -6,7 +6,7 @@ func _ready() -> void:
 	if !body.does_respawn:
 		super()
 		return
-	node.body = body.duplicate()
+	node.body = _duplicate_for_respawn(body)
 	node.pos = body.global_position
 	node.respawn_delay = body.respawn_delay
 	node.respawn_offset = body.respawn_offset

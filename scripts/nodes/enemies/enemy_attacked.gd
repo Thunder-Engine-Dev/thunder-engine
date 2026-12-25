@@ -371,20 +371,7 @@ func got_killed(by: StringName, special_tags: Array = [], trigger_killed_failed:
 			.get_node() as PhysicsBody2D
 		ice.ready.connect(ice.move_and_collide.bind(ice.get_global_gravity_dir()))
 		
-		(func() -> void:
-			#ice.global_transform = _center.global_transform.translated_local(_add_pos)
-			ice.unfreeze_offset = -_add_pos
-			ice.destroy_enabled = true
-			ice.forced_heavy_break = ice_fragile
-			ice.ice_fallable = ice_fallable
-			
-			var in_ice_spr: Node2D = null
-			if is_instance_valid(_ice_sprite):
-				in_ice_spr = _ice_sprite.duplicate()
-			ice.draw_sprite(in_ice_spr, ice_sprite_offset)
-			
-			ice.contain_item(_center, self)
-		).call_deferred()
+		_finish_freeze.call_deferred(ice.get_instance_id(), _add_pos)
 		
 		result = {
 			result = true,
@@ -418,6 +405,22 @@ func got_killed(by: StringName, special_tags: Array = [], trigger_killed_failed:
 	, CONNECT_ONE_SHOT)
 	
 	return result
+
+
+func _finish_freeze(ice_id: int, sprite_position: Vector2) -> void:
+	var ice := instance_from_id(ice_id) as PhysicsBody2D
+	if !ice || !is_instance_valid(_center): return
+
+	ice.unfreeze_offset = -sprite_position
+	ice.destroy_enabled = true
+	ice.forced_heavy_break = ice_fragile
+	ice.ice_fallable = ice_fallable
+
+	var in_ice_spr: Node2D = null
+	if is_instance_valid(_ice_sprite):
+		in_ice_spr = _ice_sprite.duplicate()
+	ice.draw_sprite(in_ice_spr, ice_sprite_offset)
+	ice.contain_item(_center, self)
 
 
 func _creation(creation: InstanceNode2D) -> void:

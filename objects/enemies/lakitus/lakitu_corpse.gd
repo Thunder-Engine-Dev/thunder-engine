@@ -15,43 +15,51 @@ var recalculate_y_pos_on_respawn: bool
 
 
 func _ready() -> void:
-	# Sprite setting
-	(func():
-		if !sprite_node:
-			for i in get_children():
-				if i is AnimatedSprite2D or i is Sprite2D:
-					sprite_node = i
-					break
-		if !_rotating_dir:
-			_rotating_dir = [-1, 1].pick_random()
-		if is_zero_approx(speed.x):
-			speed.x = _rotating_dir * randf_range(default_speed_x_min, default_speed_x_max)
-		if !_fancy_effects_enabled():
-			scale.y = -scale.y
-			speed.y /= 1.5
-			speed.x /= 2
-			gravity_scale /= 2.5
-	).call_deferred()
+	_initialize_corpse.call_deferred()
 	
 	_center()
 	var pos_to: Vector2 = (pos - center).project(Vector2.UP).rotated(global_rotation)
 	
 	if respawn_delay > 0:
 		get_tree().create_timer(respawn_delay, false, true).timeout.connect(
-			func() -> void:
-				if Thunder._current_player && !Thunder._current_player.completed:
-					add_sibling(body)
-					body.global_position = (
-						center + pos_to.rotated(body.global_rotation) - Vector2.RIGHT \
-						* body.leaving_direction * \
-						(get_viewport_rect().size.x / 2 + 64 + respawn_offset)
-					)
-					if !recalculate_y_pos_on_respawn:
-						body.global_position.y = pos.y
-					body.reset_physics_interpolation()
-				body = null
-				queue_free()
+			_respawn.bind(pos_to)
 		)
+
+
+func _respawn(pos_to: Vector2) -> void:
+	if Thunder._current_player && !Thunder._current_player.completed:
+		add_sibling(body)
+		body.global_position = (
+			center + pos_to.rotated(body.global_rotation) - Vector2.RIGHT \
+			* body.leaving_direction * (get_viewport_rect().size.x / 2 + 64 + respawn_offset)
+		)
+		if !recalculate_y_pos_on_respawn:
+			body.global_position.y = pos.y
+		body.reset_physics_interpolation()
+		body = null
+	queue_free()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(body) && !body.get_parent():
+		body.free()
+
+
+func _initialize_corpse() -> void:
+	if !sprite_node:
+		for i in get_children():
+			if i is AnimatedSprite2D or i is Sprite2D:
+				sprite_node = i
+				break
+	if !_rotating_dir:
+		_rotating_dir = [-1, 1].pick_random()
+	if is_zero_approx(speed.x):
+		speed.x = _rotating_dir * randf_range(default_speed_x_min, default_speed_x_max)
+	if !_fancy_effects_enabled():
+		scale.y = -scale.y
+		speed.y /= 1.5
+		speed.x /= 2
+		gravity_scale /= 2.5
 
 
 func _physics_process(delta: float) -> void:

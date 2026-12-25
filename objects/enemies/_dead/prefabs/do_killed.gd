@@ -51,6 +51,16 @@ func _ready() -> void:
 	node.add_child(death_node)
 
 
+func _duplicate_for_respawn(body: Node2D) -> Node2D:
+	# Copy the live hierarchy without re-instantiating collision nodes from the scene.
+	var copy := body.duplicate(Node.DUPLICATE_SIGNALS | Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS) as Node2D
+	# EnemyAttacked needs its owner again when the respawned enemy dies.
+	for child in body.find_children("*"):
+		if child.owner == body:
+			copy.get_node(body.get_path_to(child)).owner = copy
+	return copy
+
+
 func fancy_death_effect() -> void:
 	dir = sign(attacker_speed.x)
 	node.speed.x *= dir

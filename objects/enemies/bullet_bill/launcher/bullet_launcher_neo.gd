@@ -108,19 +108,7 @@ func _shoot_bullet(pos: Marker2D, dir: int) -> void:
 		bul.global_scale = sprite_head.global_scale.abs()
 		bul.global_skew = sprite_head.global_skew
 		if bul is GeneralMovementBody2D:
-			(func() -> void:
-				bul.look_at_player = false
-				bul.vel_set(Vector2.RIGHT.rotated(sprite_head.global_rotation) * bullet_speed * dir)
-				if bul.has_method(&"set_self_modulate_back") && is_instance_valid(bul.sprite_node):
-					bul.sprite_node.self_modulate.a = 0.0
-					bul.set_self_modulate_back()
-				if bul.sprite_node:
-					bul.sprite_node.global_rotation = sprite_head.global_rotation
-					bul.sprite_node.global_scale = sprite_head.global_scale
-				var enemy_attacked: Node = bul.get_node_or_null(^"EnemyAttacked")
-				if !enemy_attacked: return
-				enemy_attacked.stomping_standard = enemy_attacked.stomping_standard.rotated(-bul.global_rotation)
-			).call_deferred()
+			_launch_bullet.call_deferred(bul.get_instance_id(), dir)
 	NodeCreator.prepare_ins_2d(bullet_bill, self). \
 		create_2d(false). \
 		call_method(configure_bullet)
@@ -131,6 +119,23 @@ func _shoot_bullet(pos: Marker2D, dir: int) -> void:
 	NodeCreator.prepare_2d(explosion, self). \
 		create_2d(false). \
 		call_method(configure_eff)
+
+func _launch_bullet(bullet_id: int, dir: int) -> void:
+	var bul := instance_from_id(bullet_id) as GeneralMovementBody2D
+	if !bul || !is_instance_valid(sprite_head): return
+
+	bul.look_at_player = false
+	bul.vel_set(Vector2.RIGHT.rotated(sprite_head.global_rotation) * bullet_speed * dir)
+	if bul.has_method(&"set_self_modulate_back") && is_instance_valid(bul.sprite_node):
+		bul.sprite_node.self_modulate.a = 0.0
+		bul.set_self_modulate_back()
+	if bul.sprite_node:
+		bul.sprite_node.global_rotation = sprite_head.global_rotation
+		bul.sprite_node.global_scale = sprite_head.global_scale
+	var enemy_attacked: Node = bul.get_node_or_null(^"EnemyAttacked")
+	if !enemy_attacked: return
+	enemy_attacked.stomping_standard = enemy_attacked.stomping_standard.rotated(-bul.global_rotation)
+
 
 func _on_interval_timeout() -> void:
 	var player: Player = Thunder._current_player

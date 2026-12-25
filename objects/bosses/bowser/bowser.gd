@@ -10,7 +10,7 @@ const CORPSE: PackedScene = preload("./corpse/bowser_corpse.tscn")
 @export var health: int = 5:
 	set(to):
 		health = to
-		(func() -> void: health_changed.emit(health)).call_deferred()
+		_emit_health_changed.call_deferred()
 ## Projectile health, will remove a point from [member health] when it hits 0
 @export var hardness: int = 5
 @export var invincible_flashing_interval: float = 0.8
@@ -90,6 +90,10 @@ var _bullet_received: int
 var _attacking: bool
 var _tweaked_stomping_vel: float
 var hud: CanvasLayer
+
+
+func _emit_health_changed() -> void:
+	health_changed.emit(health)
 
 
 func _ready() -> void:

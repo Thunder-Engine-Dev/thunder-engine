@@ -539,15 +539,16 @@ func draw_sprite(drawn_sprite: Node2D = contained_item_sprite, offset: Vector2 =
 	if !is_instance_valid(drawn_sprite):
 		return
 	
-	if !is_instance_valid(contained_item_sprite):
-		contained_item_sprite = drawn_sprite
-		add_child.call_deferred(contained_item_sprite)
-	
 	drawn_sprite.position = offset
 	drawn_sprite.modulate.a = 0.25
 	
 	drawn_sprite.material = PREMULT_MATERIAL
 	drawn_sprite.process_mode = Node.PROCESS_MODE_DISABLED
+	# The freeze is already deferred. Keep the sprite owned by the block on scene changes.
+	if !is_instance_valid(contained_item_sprite):
+		contained_item_sprite = drawn_sprite
+		add_child(contained_item_sprite)
+
 	_sprite.z_index = drawn_sprite.z_index
 	_sprite.z_as_relative = drawn_sprite.z_as_relative
 	
