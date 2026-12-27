@@ -5,6 +5,10 @@ extends Node2D
 var _tw: Tween
 
 
+func _enter_tree() -> void:
+	add_to_group(&"map_text")
+
+
 func _ready() -> void:
 	modulate.a = 0
 	

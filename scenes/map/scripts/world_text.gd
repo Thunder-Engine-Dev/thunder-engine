@@ -7,6 +7,10 @@ var speed: float
 @onready var map = Scenes.current_scene
 
 
+func _enter_tree() -> void:
+	add_to_group(&"map_text")
+
+
 func _ready() -> void:
 	if map is Map2D:
 		map.player_entered_level.connect(
