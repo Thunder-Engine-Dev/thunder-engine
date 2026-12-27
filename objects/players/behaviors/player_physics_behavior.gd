@@ -503,6 +503,28 @@ func _shape_recovery_process(precise: bool = false) -> bool:
 	return true in is_colliding
 
 var _head_signal_cooldown: int = 0
+
+# The surface stroke uses the standing Super suit's reach for both sizes.
+# Keep the actual head in place for blocks and bubbles.
+const SWIM_SURFACE_Y := -38.0
+var _surface_query: PhysicsShapeQueryParameters2D
+
+
+func _small_swimmer_at_surface() -> bool:
+	if !_surface_query:
+		_surface_query = PhysicsShapeQueryParameters2D.new()
+		_surface_query.shape = player.head.shape
+		_surface_query.collision_mask = player.head.collision_mask
+		_surface_query.collide_with_bodies = false
+		_surface_query.collide_with_areas = true
+	_surface_query.transform = player.head.global_transform
+	_surface_query.transform.origin = player.to_global(Vector2(player.head.position.x, SWIM_SURFACE_Y))
+	for hit in player.get_world_2d().direct_space_state.intersect_shape(_surface_query):
+		if hit.collider.is_in_group(&"#water") && hit.collider.get(&"can_swim") != false:
+			return false
+	return true
+
+
 #= Head
 func _head_process() -> void:
 	player.is_underwater_out = true
@@ -529,6 +551,8 @@ func _head_process() -> void:
 				_head_signal_cooldown = player.HEAD_SIGNAL_COOLDOWN
 	
 	player.bubbler.paused = player.is_underwater_out
+	if !player.is_underwater_out && player.is_underwater && suit.type == PlayerSuit.Type.SMALL:
+		player.is_underwater_out = _small_swimmer_at_surface()
 	
 	if !player.is_on_ceiling(): return
 	

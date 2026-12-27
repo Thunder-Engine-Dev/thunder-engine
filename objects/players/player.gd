@@ -15,6 +15,7 @@ signal grabbed(side_grabbed: bool)
 signal invinciblized(dur: float)
 signal starmaned(dur: float)
 signal starman_attacked
+signal warp_finished
 signal damaged
 signal died
 signal died_with_body(dead_player_body: Node2D)
@@ -34,6 +35,7 @@ enum WarpDir {
 
 const HEAD_SIGNAL_COOLDOWN: int = 1
 const RUNOUT = preload("res://engine/objects/p_switch/p_switch_runout.wav")
+const STARMAN_MUSIC = preload("res://engine/objects/powerups/super_star/music-starman.it")
 
 @export_group("General")
 @export var suit: PlayerSuit
@@ -115,9 +117,16 @@ var slippery_strength: float
 var completed: bool
 
 var debug_god: bool
+var debug_invincible: bool
 var debug_fly: bool
 
-var warp: Warp
+var warp: Warp:
+	set(value):
+		var finished := warp == Warp.OUT && value == Warp.NONE
+		warp = value
+		if finished:
+			warp_finished.emit()
+
 var warp_dir: WarpDir
 var no_movement: bool
 var ignore_input: bool:
@@ -166,6 +175,7 @@ var _controls_initialized: bool
 
 
 func _ready() -> void:
+	timer_invincible.timeout.connect(stop_flashing)
 	# Transition center at the beginning of the level
 	if Scenes.current_scene is Stage2D && circle_transition_on_self:
 		Scenes.current_scene.stage_ready.connect(func():
@@ -239,7 +249,6 @@ func _physics_process(delta: float) -> void:
 		!_starman_faded:
 			_starman_faded = true
 			sprite.material.set_shader_parameter(&"slowed_down", true)
-			Audio.stop_music_channel(98, true)
 
 	if _stomping_combo_enabled && stomping_combo.get_combo() > 0 && is_on_floor():
 		stomping_combo.reset_combo()
@@ -263,6 +272,7 @@ func _exit_tree() -> void:
 
 
 func _clear_player_state() -> void:
+	stop_flashing()
 	_climbable_areas.clear()
 	is_climbing = false
 	_release_suit_pause()
@@ -407,17 +417,35 @@ func _set_ignore_input() -> void:
 
 
 #= Status
+func stop_flashing() -> void:
+	if flasher:
+		flasher.kill()
+		flasher = null
+	if is_instance_valid(sprite):
+		sprite.modulate.a = 1.0
+		sprite.self_modulate.a = 1.0
+
+
 func invincible(duration: float = 2) -> void:
+	stop_flashing()
 	timer_invincible.start(duration)
 	invinciblized.emit(duration)
 
 
-func starman(duration: float = 10) -> void:
+func starman(duration: float = 10, music: AudioStream = STARMAN_MUSIC) -> void:
+	_starman_runout_played = false
+	_starman_faded = false
 	sprite.material.set_shader_parameter(&"mixing", true)
 	sprite.material.set_shader_parameter(&"slowed_down", false)
 	attack.enabled = true
 	timer_starman.start(duration)
 	invincible(duration)
+	var loader = Scenes.current_scene.get_node_or_null("MusicLoader")
+	if loader && music && !completed:
+		var track := CharacterManager.get_sound_replace(music, music, "starman", false)
+		if "loop" in track:
+			track.loop = true
+		loader.set_starman_music(track)
 	starmaned.emit(duration)
 	stars.emitting = true
 
@@ -463,6 +491,10 @@ func die(tags: Dictionary = {}, override_behavior: Callable = Callable()) -> voi
 
 	if death_stop_music:
 		Audio.stop_all_musics()
+	else:
+		var loader = Scenes.current_scene.get_node_or_null("MusicLoader")
+		if loader && !completed:
+			loader.clear_bonus_music()
 	Audio.play_music(
 		suit.sound_death if !death_music_override || force_override_death_sound else death_music_override,
 		1 if death_stop_music else 2,
@@ -502,7 +534,7 @@ func _configure_death_body(db: Node2D) -> void:
 
 
 func is_invincible() -> bool:
-	return !timer_invincible.is_stopped()
+	return debug_invincible || !timer_invincible.is_stopped()
 
 
 func is_starman() -> bool:
@@ -525,14 +557,8 @@ func _on_starman_timeout() -> void:
 	_starman_faded = false
 	_starman_runout_played = false
 	var mus_loader = Scenes.current_scene.get_node_or_null("MusicLoader")
-	if mus_loader:
-		if mus_loader.is_paused:
-			mus_loader.play_immediately = true
-			mus_loader.unpause_music()
-		elif !mus_loader.buffer.is_empty():
-			mus_loader.play_immediately = true
-			mus_loader.play_buffered()
-			print("Buffered play")
+	if mus_loader && !completed && !is_dying:
+		mus_loader.set_starman_music(null)
 
 
 func _on_starman_killed(what: Node, result: Dictionary) -> void:

@@ -10,7 +10,7 @@ func execute(args:Array) -> Command.ExecuteResult:
 	
 	var set_to: String = "Success"
 	if len(args) == 0:
-		if !player.is_invincible():
+		if !player.debug_invincible:
 			set_on(player)
 			set_to += ": ON"
 		else:
@@ -30,14 +30,16 @@ func execute(args:Array) -> Command.ExecuteResult:
 
 
 func set_on(player: Player) -> void:
+	player.debug_invincible = true
 	player.invincible(99999)
 
 
 func set_off(player: Player) -> void:
+	player.debug_invincible = false
 	player.timer_invincible.stop()
-	if is_instance_valid(player.flasher):
-		player.flasher.kill()
-		player.sprite.modulate.a = 1.0
+	player.stop_flashing()
+	if player.is_starman():
+		player.timer_invincible.start(player.timer_starman.time_left)
 
 
 func get_argument_options(args: PackedStringArray, index: int) -> Array:

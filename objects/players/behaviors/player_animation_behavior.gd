@@ -113,7 +113,6 @@ func _shot() -> void:
 
 func _invincible(duration: float) -> void:
 	if !sprite: return
-	sprite.modulate.a = 1
 	if !player.is_starman():
 		player.flasher = Effect.flash(sprite, duration, 0.06, Tween.TWEEN_PAUSE_STOP, true)
 

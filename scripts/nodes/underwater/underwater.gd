@@ -55,7 +55,7 @@ func _on_starman_timeout() -> void:
 	if !is_inside_tree() || !_swimming_areas.find_key(true):
 		return
 	await get_tree().physics_frame
-	if !is_inside_tree() || par != Thunder._current_player || par.completed || par.is_starman():
+	if !is_inside_tree() || par != Thunder._current_player || par.completed || par.is_starman() || par.debug_invincible:
 		return
 	for area in _swimming_areas:
 		if _swimming_areas[area] && is_instance_valid(area) && !area.is_queued_for_deletion() && area.overlaps_body(par):

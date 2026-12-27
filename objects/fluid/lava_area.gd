@@ -29,10 +29,14 @@ func _on_body_entered(body: Node2D) -> void:
 	if !is_instance_valid(body) || body.is_queued_for_deletion():
 		return
 	if body == Thunder._current_player:
-		if !body.is_starman():
+		if body.warp != Player.Warp.NONE:
+			if !body.warp_finished.is_connected(_on_warp_finished):
+				body.warp_finished.connect(_on_warp_finished, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+			return
+		if body.is_starman():
+			body.underwater.register_swimming_area(self, true)
+		elif !body.debug_invincible:
 			body.die()
-		elif body.has_node("Underwater"):
-			body.get_node("Underwater").register_swimming_area(self, true)
 	if body.is_in_group(&"#lava_body"):
 		if body is Player && body.warp != Player.Warp.NONE:
 			return
@@ -42,10 +46,19 @@ func _on_body_entered(body: Node2D) -> void:
 			body_got_in_lava_at.emit(body.global_position)
 
 
+func _on_warp_finished() -> void:
+	# All enter/exit notifications for this physics step have now been delivered.
+	var player := Thunder._current_player
+	if is_instance_valid(player) && is_inside_tree() && overlaps_body(player):
+		_on_body_entered(player)
+
+
 func _on_body_exited(body: Node2D) -> void:
 	if !is_instance_valid(body) || body.is_queued_for_deletion():
 		return
 	if body is Player && body.has_node("Underwater"):
+		if body.warp_finished.is_connected(_on_warp_finished):
+			body.warp_finished.disconnect(_on_warp_finished)
 		body.get_node("Underwater").unregister_swimming_area(self)
 	if body.is_in_group(&"#lava_body"):
 		if body is Player && body.warp != Player.Warp.NONE:
