@@ -34,7 +34,9 @@ func _on_body_entered(body: Node2D) -> void:
 				body.warp_finished.connect(_on_warp_finished, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 			return
 		if body.is_starman():
-			body.underwater.register_swimming_area(self, true)
+			var underwater := body.get_node_or_null(^"Underwater")
+			if underwater && underwater.has_method(&"register_swimming_area"):
+				underwater.register_swimming_area(self, true)
 		elif !body.debug_invincible:
 			body.die()
 	if body.is_in_group(&"#lava_body"):
@@ -56,10 +58,12 @@ func _on_warp_finished() -> void:
 func _on_body_exited(body: Node2D) -> void:
 	if !is_instance_valid(body) || body.is_queued_for_deletion():
 		return
-	if body is Player && body.has_node("Underwater"):
+	if body is Player:
 		if body.warp_finished.is_connected(_on_warp_finished):
 			body.warp_finished.disconnect(_on_warp_finished)
-		body.get_node("Underwater").unregister_swimming_area(self)
+		var underwater := body.get_node_or_null(^"Underwater")
+		if underwater && underwater.has_method(&"unregister_swimming_area"):
+			underwater.unregister_swimming_area(self)
 	if body.is_in_group(&"#lava_body"):
 		if body is Player && body.warp != Player.Warp.NONE:
 			return

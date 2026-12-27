@@ -12,11 +12,11 @@ const WATER_SPRAY: PackedScene = preload("res://engine/objects/effects/sprays/wa
 		# Toggling swimming does not produce new overlap notifications.
 		for body in get_overlapping_bodies():
 			var underwater := body.get_node_or_null(^"Underwater")
-			if !underwater || !underwater.has_method(&"register_swimming_area"):
+			if !underwater:
 				continue
-			if can_swim:
+			if can_swim && underwater.has_method(&"register_swimming_area"):
 				underwater.register_swimming_area(self)
-			else:
+			elif !can_swim && underwater.has_method(&"unregister_swimming_area"):
 				underwater.unregister_swimming_area(self)
 
 var _is_ready: bool
@@ -35,7 +35,7 @@ func _ready() -> void:
 				var entering: bool = !body.get(&"is_underwater")
 				if can_swim && underwater.has_method(&"register_swimming_area"):
 					entering = underwater.register_swimming_area(self)
-				elif can_swim && entering:
+				elif can_swim && entering && underwater.has_method(&"in_water"):
 					# Specialized handlers such as beetroot_drown take no arguments.
 					underwater.in_water()
 				if entering:
@@ -61,7 +61,7 @@ func _ready() -> void:
 				var leaving: bool = body.get(&"is_underwater") == true
 				if can_swim && underwater.has_method(&"unregister_swimming_area"):
 					leaving = underwater.unregister_swimming_area(self)
-				elif can_swim && leaving:
+				elif can_swim && leaving && underwater.has_method(&"out_of_water"):
 					underwater.out_of_water()
 				if leaving:
 					if !_is_ready || ("warp" in body && body.warp != 0):

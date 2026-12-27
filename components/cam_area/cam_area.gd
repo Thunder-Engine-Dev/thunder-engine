@@ -1,6 +1,8 @@
 @tool
 extends Control
 
+const MusicLoader = preload("res://engine/objects/core/music_loader/music_loader.gd")
+
 ## Enable smooth transition
 @export var smooth_transition: bool = false
 @export_group("Smooth Options")
@@ -50,18 +52,14 @@ func _ready() -> void:
 	_is_initial = false
 
 
-func _tracks(music_loader: Node) -> Array:
-	return music_loader.current_music if "current_music" in music_loader else music_loader.music
-
-
 func change_music_on_ready():
-	var music_loader = get_node_or_null(music_loader_ref)
+	var music_loader := get_node_or_null(music_loader_ref) as MusicLoader
 	if !music_loader:
 		printerr("[CamArea] Can't resolve the MusicLoader node")
 		return
 	
-	var tracks := _tracks(music_loader)
-	if set_music_index < 0 || set_music_index >= tracks.size():
+	var track := music_loader.track_at(set_music_index)
+	if !track:
 		return
 	var channel = Audio._music_channels.get(music_loader.channel_id)
 	
@@ -70,7 +68,7 @@ func change_music_on_ready():
 			return
 		if Data.values.onetime_blocks:
 			return
-	elif tracks[set_music_index] == channel.stream:
+	elif track == channel.stream:
 		return
 	
 	music_loader._change_music(set_music_index, music_loader.channel_id)
@@ -144,11 +142,11 @@ func _switch_bounds() -> void:
 	camera.limit_bottom = round(rect.end.y)
 	
 	if change_music:
-		var music_loader = get_node_or_null(music_loader_ref)
+		var music_loader := get_node_or_null(music_loader_ref) as MusicLoader
 		
 		if !music_loader:
 			printerr("[CamArea] Can't resolve the MusicLoader node")
-		elif set_music_index >= 0 && set_music_index < _tracks(music_loader).size():
+		elif music_loader.track_at(set_music_index):
 			music_loader.index = set_music_index
 	
 	view_section_changed.emit()

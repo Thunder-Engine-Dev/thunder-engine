@@ -88,10 +88,9 @@ func _ready() -> void:
 	if play_globally == GLOBAL_TYPE.CHECK_FOR_ONETIME_BLOCKS && !Data.values.onetime_blocks:
 		# A retry can also start with no surviving music or another level's track.
 		var player = Audio._music_channels.get(channel_id)
-		var tracks := _music_tracks()
 		if is_instance_valid(player) && !player.is_queued_for_deletion() \
 				&& player.playing && !player.stream_paused \
-				&& index < tracks.size() && player.stream == tracks[index]:
+				&& player.stream == track_at(index):
 			return
 	
 	if stop_all_music_on_start:
@@ -117,6 +116,11 @@ func _music_tracks() -> Array[Resource]:
 	return music
 
 
+func track_at(ind: int) -> AudioStream:
+	var tracks := _music_tracks()
+	return tracks[ind] as AudioStream if ind >= 0 && ind < tracks.size() else null
+
+
 func _init_array(arr: Array) -> void:
 	if arr.size() < music.size():
 		arr.resize(music.size())
@@ -126,9 +130,10 @@ func _init_array(arr: Array) -> void:
 
 
 func _change_music(ind: int, ch_id: int) -> void:
-	if music.size() <= ind: return
+	var track := track_at(ind)
+	if !track: return
 	var options = [
-		music[ind], 
+		track,
 		ch_id, 
 		{
 			&"ignore_pause": !can_pause, 
@@ -260,10 +265,12 @@ func unpause_music(ind: int = index, ch_id: int = channel_id) -> void:
 
 
 func play_or_buffer(ind: int = index, ch_id: int = channel_id) -> void:
+	var track := track_at(ind)
+	if !track: return
 	if !Audio._music_channels.has(ch_id) || !is_instance_valid(Audio._music_channels[ch_id]):
 		return
 	if !buffer.is_empty():
-		buffer[0] = music[ind]
+		buffer[0] = track
 		buffer[1] = ch_id
 	
 	index = ind

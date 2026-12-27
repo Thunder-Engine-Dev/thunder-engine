@@ -443,9 +443,9 @@ func starman(duration: float = 10, music: AudioStream = STARMAN_MUSIC) -> void:
 	timer_starman.start(duration)
 	invincible(duration)
 	var loader = Scenes.current_scene.get_node_or_null("MusicLoader")
-	if loader && music && !completed:
+	if loader && loader.has_method(&"set_starman_music") && music && !completed:
 		var track := CharacterManager.get_sound_replace(music, music, "starman", false)
-		if "loop" in track:
+		if track && "loop" in track:
 			track.loop = true
 		loader.set_starman_music(track, timer_starman)
 	starmaned.emit(duration)
@@ -496,7 +496,7 @@ func die(tags: Dictionary = {}, override_behavior: Callable = Callable()) -> voi
 		Audio.stop_all_musics()
 	else:
 		var loader = Scenes.current_scene.get_node_or_null("MusicLoader")
-		if loader && !completed:
+		if loader && loader.has_method(&"clear_bonus_music") && !completed:
 			loader.clear_bonus_music()
 	Audio.play_music(
 		suit.sound_death if !death_music_override || force_override_death_sound else death_music_override,
@@ -560,7 +560,7 @@ func _on_starman_timeout() -> void:
 	_starman_faded = false
 	_starman_runout_played = false
 	var mus_loader = Scenes.current_scene.get_node_or_null("MusicLoader")
-	if mus_loader && !completed && !is_dying:
+	if mus_loader && mus_loader.has_method(&"set_starman_music") && !completed && !is_dying:
 		mus_loader.set_starman_music(null)
 
 

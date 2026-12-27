@@ -29,15 +29,18 @@ var _phase: float
 var _amplitude: Vector2
 
 
+func _is_circle_member(node: Node) -> bool:
+	return node is Node2D && node.is_in_group(&"#circle") \
+		&& "random_phase" in node && "amplitude" in node && "phase" in node && "frequency" in node
+
+
 func _ready() -> void:
 	if Engine.is_editor_hint() || !troopa || !troopa.can_instantiate(): return
 	for i in amount:
 		var angle: float = float(i) * (360 / float(amount))
 		var troopa_ins := troopa.instantiate()
 		if !troopa_ins: return
-		if !(troopa_ins is Node2D && troopa_ins.is_in_group(&"#circle")
-				&& "random_phase" in troopa_ins && "amplitude" in troopa_ins
-				&& "phase" in troopa_ins && "frequency" in troopa_ins):
+		if !_is_circle_member(troopa_ins):
 			troopa_ins.free()
 			return
 		troopa_ins.random_phase = false

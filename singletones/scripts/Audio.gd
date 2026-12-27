@@ -261,7 +261,8 @@ func play_1d_sound(resource: AudioStream, is_global: bool = true, other_keys: Di
 ## [/codeblock][br]
 ## So if you want to play musics in the same time without interferences, please make sure they are playing in different channels!
 func play_music(resource: Resource, channel_id: int, other_keys: Dictionary = {}, is_global: bool = false, is_permanent: bool = true) -> AudioStreamPlayer:
-	if !resource: return null
+	# An invalid resource must not supersede a pending track on this channel.
+	if !(resource is AudioStream): return null
 	_music_request_id += 1
 	var request := _music_request_id
 	var scene_generation := _scene_generation
@@ -279,12 +280,8 @@ func play_music(resource: Resource, channel_id: int, other_keys: Dictionary = {}
 		_music_channels[channel_id].finished.connect(_on_music_finished)
 	var music_player = _music_channels[channel_id]
 	
-	if ClassDB.get_parent_class(resource.get_class()) == &"AudioStream":
-		music_player.stream = resource
-		music_player.bus = &"Music" if !(&"bus" in other_keys && other_keys.bus) else other_keys.bus
-	else:
-		print("ERROR: Invalid data provided in method Audio.play_music")
-		return null
+	music_player.stream = resource
+	music_player.bus = &"Music" if !(&"bus" in other_keys && other_keys.bus) else other_keys.bus
 	
 	if &"pitch" in other_keys && (other_keys.pitch is float || other_keys.pitch is int):
 		music_player.pitch_scale = other_keys.pitch

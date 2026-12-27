@@ -84,7 +84,7 @@ func _on_activation(player: Player) -> void:
 	activated.emit()
 	active()
 	var mus_loader = Scenes.current_scene.get_node_or_null("MusicLoader")
-	if mus_loader:
+	if mus_loader && mus_loader.has_method(&"set_p_switch_music"):
 		var track := CharacterManager.get_sound_replace(p_switch_music, p_switch_music, "p_switch", false)
 		mus_loader.set_p_switch_music(track, duration)
 
@@ -109,7 +109,7 @@ func _on_duration_timeout() -> void:
 	if player.completed: return
 	if _metadata_get_p_count() > 0: return
 	var mus_loader = Scenes.current_scene.get_node_or_null("MusicLoader")
-	if mus_loader:
+	if mus_loader && mus_loader.has_method(&"set_p_switch_music"):
 		mus_loader.set_p_switch_music(null)
 
 
