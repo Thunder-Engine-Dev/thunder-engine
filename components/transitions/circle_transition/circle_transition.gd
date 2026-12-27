@@ -6,6 +6,7 @@ var speed_opening: float = -0.05
 var circle: float = 1.0
 var circle_multiplier: float = 1.0
 var middle_switch: bool = false
+var _middle_started: bool = false
 
 var _is_with_pause: bool = false
 var _on_player_after_middle: bool = false
@@ -112,22 +113,20 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if cancelled || paused: return
 	
-	if circle == 0 && !middle_switch:
-		#var aaa: float = Time.get_ticks_msec()
+	if circle == 0 && !_middle_started:
+		_middle_started = true
 		if _is_with_pause:
 			paused = true
 		await get_tree().physics_frame
 		if cancelled || !is_inside_tree():
 			return
 		middle.emit()
-		#print("M: " + str(Time.get_ticks_msec() - aaa))
 		if _is_with_pause:
 			Thunder._connect(Scenes.scene_ready, _on_scene_ready_after_pause, CONNECT_ONE_SHOT)
 		await get_tree().physics_frame
 		if cancelled || !is_inside_tree():
 			return
 		middle_switch = true
-		#print("NP " + str(Time.get_ticks_msec() - aaa))
 		speed_closing = speed_opening
 	
 	if middle_switch && circle > 2:

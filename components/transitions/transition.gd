@@ -14,10 +14,12 @@ var switches_scene: bool = false
 ## Set by [method cancel]. Awaiters must check this after [signal middle] or [code]await[/code].
 var cancelled: bool = false
 
-## Adds the transition globally and calls the start signal
+## Adds the transition globally and emits start if _ready() didn't already do so.
 func build() -> void:
 	TransitionManager.accept_transition(self)
-	start.emit()
+	# Built-ins consume the manager's one-shot connection in _ready().
+	if start.is_connected(TransitionManager.transition_start.emit):
+		start.emit()
 
 
 ## Stops this transition immediately and removes it from the tree.[br]

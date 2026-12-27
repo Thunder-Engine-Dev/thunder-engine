@@ -36,10 +36,16 @@ func _ready() -> void:
 	
 	var rect := Rect2(Vector2.ZERO, GlobalViewport.vp.size)
 	RenderingServer.canvas_item_add_texture_rect(_canvas_item_rid, rect, _img_rid)
-	start.emit()
-	
-	Scenes.goto_scene(_scene)
 	Thunder._connect(tree_exiting, _free_canvas_item, CONNECT_ONE_SHOT)
+	start.emit()
+	# Let a replacement cancel this effect before Scenes queues an irreversible load.
+	_switch_scene.call_deferred()
+
+
+func _switch_scene() -> void:
+	if cancelled || !is_inside_tree():
+		return
+	Scenes.goto_scene(_scene)
 	await Scenes.scene_ready
 	if cancelled || !is_inside_tree():
 		return
