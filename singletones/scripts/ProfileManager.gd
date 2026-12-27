@@ -47,9 +47,13 @@ class Profile:
 	
 	
 	func get_world_numbers() -> StringName:
-		if data.has(&"world_numbers"):
-			return data.world_numbers
-		return &""
+		return StringName(world_text(data.get("world_numbers")))
+
+	static func world_text(value: Variant) -> String:
+		if value is String || value is StringName:
+			return value
+		# Legacy saves may contain only a numeric world.
+		return str(int(value)) if Data.is_save_integer(value) else ""
 	
 	func set_world_numbers(world: int, level: int) -> void:
 		data.world_numbers = &"%d-%d" % [world, level]
@@ -127,22 +131,39 @@ func load_profile(_name: StringName) -> Error:
 	if dict == null:
 		OS.alert("Failed to load save " + _name, "Can't load save file!")
 		return ERR_INVALID_DATA
+	if !(dict is Dictionary):
+		printerr("[Profile Manager] Invalid profile data: ", _name)
+		return ERR_INVALID_DATA
 	
 	var profile: Profile = Profile.new()
 	profile.name = _name
 	profile.data = dict
-	# Save pipes with a world selector read both parts, even for legacy
-	# profiles which only recorded the world. Keep the actual progress intact.
-	if profile.data.get("star_world"):
-		var selection: String = str(profile.data.get("star_numbers", ""))
-		if selection.is_empty():
-			selection = str(profile.data.get("world_numbers", ""))
-		if selection.get_slice_count("-") < 2 || selection.get_slice("-", 1).is_empty():
-			var world := maxi(1, selection.get_slice("-", 0).to_int())
-			profile.data.star_numbers = "%d-1" % world
-	
+	_restore_profile_fields(profile.data)
+	if dict.get("saved_profile_data") is Dictionary:
+		_restore_profile_fields(dict.saved_profile_data)
+	if dict.get("saved_values") is Dictionary:
+		Data.restore_saved_values(dict.saved_values)
+	if Data.is_save_integer(dict.get("remaining_continues")):
+		dict.remaining_continues = int(dict.remaining_continues)
+
 	profiles[_name] = profile
 	return OK
+
+
+func _restore_profile_fields(data: Dictionary) -> void:
+	for key in ["lives", "deaths"]:
+		if Data.is_save_integer(data.get(key)):
+			data[key] = int(data[key])
+	# Save pipes with a world selector read both parts, even for legacy
+	# profiles which only recorded the world. Keep the actual progress intact.
+	if data.get("star_world"):
+		var selection := Profile.world_text(data.get("star_numbers"))
+		if selection.is_empty():
+			selection = Profile.world_text(data.get("world_numbers"))
+		if selection.get_slice_count("-") < 2 || selection.get_slice("-", 1).is_empty():
+			var world := maxi(1, selection.get_slice("-", 0).to_int())
+			selection = "%d-1" % world
+		data.star_numbers = selection
 
 
 func delete_profile(_name: StringName) -> void:

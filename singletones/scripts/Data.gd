@@ -71,15 +71,50 @@ signal stopwatch_activated
 signal stopwatch_cancelled
 signal values_reset
 
+const SAVE_COUNTERS := ["coins", "lives", "score", "prev_score", "checkpoint", "deaths"]
+
 var life_on_hundred_coins: bool = true
+
+## JSON numbers are floats. Reject fractions and overflow before converting counters.
+func is_save_integer(value: Variant) -> bool:
+	return value is int || (value is float && value >= -(2.0 ** 63) && value < 2.0 ** 63 && value == floorf(value))
+
+
+func valid_saved_values(saved: Variant) -> bool:
+	if !(saved is Dictionary) || !saved.has_all(["coins", "lives"]):
+		return false
+	for key in SAVE_COUNTERS:
+		if saved.has(key) && !is_save_integer(saved[key]):
+			return false
+	var checked = saved.get("checked_cps", [])
+	return (checked is Array && checked.all(is_save_integer)
+		&& saved.get("onetime_blocks", true) is bool
+		&& typeof(saved.get("stopwatch", 0.0)) in [TYPE_INT, TYPE_FLOAT]
+		&& typeof(saved.get("time", -1)) in [TYPE_INT, TYPE_FLOAT])
+
+
+## Preserve fractional timers and custom values, including those from minigames.
+func restore_saved_values(saved: Dictionary) -> void:
+	if !valid_saved_values(saved):
+		return
+	saved.merge(_default_values.duplicate(true))
+	for key in SAVE_COUNTERS:
+		if saved.has(key):
+			saved[key] = int(saved[key])
+	if is_save_integer(saved.time):
+		saved.time = int(saved.time)
+	for i in saved.checked_cps.size():
+		saved.checked_cps[i] = int(saved.checked_cps[i])
+
 
 func add_coin(amount: int = 1) -> void:
 	coin_added.emit()
-	values.coins += amount
-	if values.coins > 99 && life_on_hundred_coins:
+	var total := int(values.coins) + amount
+	values.coins = total
+	if total >= 100 && life_on_hundred_coins:
 		@warning_ignore("integer_division")
-		var extra_lives: int = values.coins / 100
-		values.coins %= 100
+		var extra_lives := total / 100
+		values.coins = total % 100
 		# Thunder.add_lives accepts at most ten lives per call.
 		while extra_lives > 0:
 			var count := mini(extra_lives, 10)
@@ -94,13 +129,13 @@ func add_coin(amount: int = 1) -> void:
 
 func add_score(amount: int) -> void:
 	score_added.emit()
-	values.score += amount
+	values.score = int(values.score) + amount
 	score_added_arg.emit(amount)
 
 
 func add_lives(amount: int = 1) -> void:
 	life_added.emit()
-	values.lives += amount
+	values.lives = int(values.lives) + amount
 	life_added_arg.emit(amount)
 
 

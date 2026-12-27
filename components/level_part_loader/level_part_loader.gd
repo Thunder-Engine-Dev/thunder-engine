@@ -15,7 +15,10 @@ extends Node
 var current_ref: Node
 
 func _ready() -> void:
-	var checkpoint: int = Data.values.checkpoint
+	var saved = Data.values.get("checkpoint", -1)
+	if !Data.is_save_integer(saved):
+		return
+	var checkpoint := int(saved)
 	if checkpoint == -1:
 		switch_to_part.call_deferred(0)
 	elif checkpoint >= 0 && checkpoint < checkpoints_part_indexes.size():

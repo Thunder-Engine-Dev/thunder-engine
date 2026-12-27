@@ -185,7 +185,7 @@ func is_game_over_on_death(check_for_lives: bool) -> bool:
 func prepare_player_respawn() -> void:
 	reset_player_state()
 	if !Console.cv.infinite_lives:
-		Data.values.lives -= 1
+		Data.values.lives = int(Data.values.lives) - 1
 	Data.values.onetime_blocks = false
 
 

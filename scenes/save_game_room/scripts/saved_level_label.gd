@@ -17,9 +17,8 @@ func update_label() -> void:
 	
 	var profile_name = pipe_save.profile_name
 
-	if ProfileManager.profiles.has(profile_name):
-		var prof: ProfileManager.Profile = ProfileManager.profiles[profile_name]
-		
+	var prof = ProfileManager.profiles.get(profile_name)
+	if prof is ProfileManager.Profile:
 		var full_numbers: String = prof.get_world_numbers()
 		var world := full_numbers.get_slice("-", 0)
 		if world.is_empty():
