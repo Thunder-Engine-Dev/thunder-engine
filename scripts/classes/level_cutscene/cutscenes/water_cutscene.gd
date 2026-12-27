@@ -8,10 +8,16 @@ var has_jumped: bool
 func _ready() -> void:
 	await get_parent().ready
 	player = Thunder._current_player
+	if !is_instance_valid(player):
+		set_physics_process(false)
+		return
 	player.completed = true
 
 
 func _physics_process(delta: float) -> void:
+	if !is_instance_valid(player):
+		set_physics_process(false)
+		return
 	player.speed.x = _player_speed
 	
 	if player.global_position.x > 360:

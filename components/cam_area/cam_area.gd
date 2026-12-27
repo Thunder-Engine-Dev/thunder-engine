@@ -50,12 +50,19 @@ func _ready() -> void:
 	_is_initial = false
 
 
+func _tracks(music_loader: Node) -> Array:
+	return music_loader.current_music if "current_music" in music_loader else music_loader.music
+
+
 func change_music_on_ready():
 	var music_loader = get_node_or_null(music_loader_ref)
 	if !music_loader:
 		printerr("[CamArea] Can't resolve the MusicLoader node")
 		return
 	
+	var tracks := _tracks(music_loader)
+	if set_music_index < 0 || set_music_index >= tracks.size():
+		return
 	var channel = Audio._music_channels.get(music_loader.channel_id)
 	
 	if !is_instance_valid(channel):
@@ -63,10 +70,10 @@ func change_music_on_ready():
 			return
 		if Data.values.onetime_blocks:
 			return
-	elif music_loader.music[set_music_index] == channel.stream:
+	elif tracks[set_music_index] == channel.stream:
 		return
 	
-	music_loader._change_music(music_loader.index, music_loader.channel_id)
+	music_loader._change_music(set_music_index, music_loader.channel_id)
 
 
 func _draw() -> void:
@@ -141,9 +148,8 @@ func _switch_bounds() -> void:
 		
 		if !music_loader:
 			printerr("[CamArea] Can't resolve the MusicLoader node")
-			return
-		
-		music_loader.index = set_music_index
+		elif set_music_index >= 0 && set_music_index < _tracks(music_loader).size():
+			music_loader.index = set_music_index
 	
 	view_section_changed.emit()
 	view_section_changed_with_section.emit(self)

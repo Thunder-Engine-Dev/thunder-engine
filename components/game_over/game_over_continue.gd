@@ -9,6 +9,7 @@ var opened: bool = false
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var v_box_container: VBoxContainer = $VBoxContainer
 var cancelled: bool
+var _save_transition: Transition
 
 signal remaining_continues(count: String)
 signal no_remaining_continues
@@ -18,6 +19,7 @@ signal screen_opened
 
 func _ready() -> void:
 	Scenes.scene_shortcut_pressed.connect(reset_state)
+	Scenes.pre_scene_changed.connect(_cancel_save_transition)
 	animation_player.play(&"init")
 	Scenes.custom_scenes.game_over = self
 	Scenes.scene_ready.connect(func():
@@ -27,6 +29,7 @@ func _ready() -> void:
 
 func reset_state() -> void:
 	cancelled = true
+	_cancel_save_transition()
 	if opened:
 		opened = false
 		v_box_container.focused = false
@@ -34,6 +37,23 @@ func reset_state() -> void:
 		animation_player.play(&"init")
 	custom_resume_scene = ""
 	
+
+func _exit_tree() -> void:
+	_cancel_save_transition()
+
+
+func _cancel_save_transition() -> void:
+	if is_instance_valid(_save_transition) && TransitionManager.current_transition == _save_transition:
+		TransitionManager.clear_transition()
+	_save_transition = null
+
+
+func _on_save_middle(trans: Transition, path: String) -> void:
+	if cancelled || !is_inside_tree() || trans.cancelled || trans != TransitionManager.current_transition:
+		return
+	_save_transition = null
+	Scenes.goto_scene(path)
+
 
 func _on_game_over_finished() -> void:
 	cancelled = false
@@ -52,16 +72,10 @@ func _on_game_over_finished() -> void:
 			)
 			return
 
-		TransitionManager.accept_transition(
-			load("res://engine/components/transitions/circle_transition/circle_transition.tscn")
-				.instantiate()
-				.with_speeds(0.03, -0.1)
-				.with_pause()
-				.on_player_after_middle(true)
-		)
-
-		await TransitionManager.transition_middle
-		Scenes.goto_scene(sgr_path)
+		_save_transition = TransitionManager.create_transition(&"circle")
+		_save_transition.with_speeds(0.03, -0.1).with_pause().on_player_after_middle(true)
+		TransitionManager.accept_transition(_save_transition)
+		_save_transition.middle.connect(_on_save_middle.bind(_save_transition, sgr_path), CONNECT_ONE_SHOT)
 	else:
 		toggle()
 
