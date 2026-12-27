@@ -20,40 +20,43 @@ enum FadingMethod {
 var _settings_master_bus_volume_db: float = 0:
 	set(to):
 		_settings_master_bus_volume_db = to
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Master"), _target_master_bus_volume_db + to)
+		_set_bus_volume(&"Master", _target_master_bus_volume_db + to)
 
 ## Controlled by SettingsManager
 var _settings_sound_bus_volume_db: float = 0:
 	set(to):
 		_settings_sound_bus_volume_db = to
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"1D Sound"), _target_sound_bus_volume_db + to)
+		_set_bus_volume(&"1D Sound", _target_sound_bus_volume_db + to)
 
 ## Controlled by SettingsManager
 var _settings_music_bus_volume_db: float = 0:
 	set(to):
 		_settings_music_bus_volume_db = to
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Music"), _target_music_bus_volume_db + to)
+		_set_bus_volume(&"Music", _target_music_bus_volume_db + to)
 
 ## Set to overwrite master bus volume, respecting user settings
 var _target_master_bus_volume_db: float = 0:
 	set(to):
 		_target_master_bus_volume_db = to
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Master"), _settings_master_bus_volume_db + to)
+		_set_bus_volume(&"Master", _settings_master_bus_volume_db + to)
 
 ## Set to overwrite sound bus volume, respecting user settings
 var _target_sound_bus_volume_db: float = 0:
 	set(to):
 		_target_sound_bus_volume_db = to
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"1D Sound"), _settings_sound_bus_volume_db + to)
+		_set_bus_volume(&"1D Sound", _settings_sound_bus_volume_db + to)
 
 ## Controlled by Pause
 ## Set to overwrite music bus volume, respecting user settings
 var _target_music_bus_volume_db: float = 0:
 	set(to):
 		_target_music_bus_volume_db = to
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Music"), _settings_music_bus_volume_db + to)
+		_set_bus_volume(&"Music", _settings_music_bus_volume_db + to)
 
 var _music_channels: Dictionary = {}
+var _pending_music: Dictionary[int, int] = {}
+var _music_request_id: int
+var _scene_generation: int
 var _music_tweens: Array[Tween]
 var _duplicated_sounds: Array[AudioStream]
 var _audio_channels: Dictionary = {}
@@ -71,6 +74,8 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# Global music loaders may disconnect the stop handler. Local requests still expire.
+	Scenes.pre_scene_changed.connect(func(): _scene_generation += 1)
 	Scenes.pre_scene_changed.connect(_stop_all_musics_scene_changed)
 	var root := get_tree().root
 	root.tree_exiting.connect(_shutdown_audio.bind(root), CONNECT_ONE_SHOT)
@@ -135,8 +140,16 @@ func _lcpp(ref: Node2D) -> Vector2:
 	return ref.global_position
 
 
+func _set_bus_volume(bus: StringName, volume_db: float) -> void:
+	var index := AudioServer.get_bus_index(bus)
+	if index >= 0 && index < AudioServer.bus_count:
+		AudioServer.set_bus_volume_db(index, volume_db)
+
+
 func _apply_default_effects() -> void:
 	var sound_channel := AudioServer.get_bus_index(&"Master")
+	if sound_channel < 0 || sound_channel >= AudioServer.bus_count:
+		return
 	
 	var hard_limiter_effect = AudioEffectHardLimiter.new()
 	hard_limiter_effect.pre_gain_db = 0
@@ -247,14 +260,23 @@ func play_1d_sound(resource: AudioStream, is_global: bool = true, other_keys: Di
 ## [/codeblock][br]
 ## So if you want to play musics in the same time without interferences, please make sure they are playing in different channels!
 func play_music(resource: Resource, channel_id: int, other_keys: Dictionary = {}, is_global: bool = false, is_permanent: bool = true) -> AudioStreamPlayer:
-	await get_tree().physics_frame
 	if !resource: return null
+	_music_request_id += 1
+	var request := _music_request_id
+	var scene_generation := _scene_generation
+	var scene := Scenes.current_scene
+	_pending_music[channel_id] = request
+	await get_tree().physics_frame
+	if _pending_music.get(channel_id) != request:
+		return null
+	_pending_music.erase(channel_id)
+	if !is_global && (scene_generation != _scene_generation || scene != Scenes.current_scene):
+		return null
 	
-	if !_music_channels.has(channel_id) || !is_instance_valid(_music_channels[channel_id]):
+	if !is_instance_valid(_music_channels.get(channel_id)) || _music_channels[channel_id].is_queued_for_deletion():
 		_music_channels[channel_id] = _create_1d_player(is_global, is_permanent)
+		_music_channels[channel_id].finished.connect(_on_music_finished)
 	var music_player = _music_channels[channel_id]
-	
-	music_player.finished.connect(func(): any_music_finished.emit(), CONNECT_ONE_SHOT)
 	
 	if ClassDB.get_parent_class(resource.get_class()) == &"AudioStream":
 		music_player.stream = resource
@@ -289,6 +311,10 @@ func play_music(resource: Resource, channel_id: int, other_keys: Dictionary = {}
 	music_started.emit(channel_id)
 	
 	return music_player if is_instance_valid(music_player) else null
+
+
+func _on_music_finished() -> void:
+	any_music_finished.emit()
 
 ## Fade a music player that is playing, and you can choose it's way to fade.[br]
 ## - [param player] is the music player that is playing[br]
@@ -333,8 +359,8 @@ func _kill_music_tweens() -> void:
 
 ## Stop a channel from playing
 func stop_music_channel(channel_id: int, fade: bool) -> void:
-	if !channel_id in _music_channels: return
-	if !_music_channels[channel_id]: return
+	_pending_music.erase(channel_id)
+	if !is_instance_valid(_music_channels.get(channel_id)): return
 	if !fade:
 		_music_channels[channel_id].stop()
 	else:
@@ -344,6 +370,7 @@ func stop_music_channel(channel_id: int, fade: bool) -> void:
 
 ## Stop all musics from playing
 func stop_all_musics(fade: bool = false) -> void:
+	_pending_music.clear()
 	if !fade:
 		_kill_music_tweens()
 	for i in _music_channels.keys():

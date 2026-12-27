@@ -75,10 +75,16 @@ var life_on_hundred_coins: bool = true
 
 func add_coin(amount: int = 1) -> void:
 	coin_added.emit()
-	values.coins += 1
+	values.coins += amount
 	if values.coins > 99 && life_on_hundred_coins:
-		values.coins = 0
-		Thunder.add_lives(1)
+		@warning_ignore("integer_division")
+		var extra_lives: int = values.coins / 100
+		values.coins %= 100
+		# Thunder.add_lives accepts at most ten lives per call.
+		while extra_lives > 0:
+			var count := mini(extra_lives, 10)
+			Thunder.add_lives(count)
+			extra_lives -= count
 		var _sfx = CharacterManager.get_sound_replace(LIFE_SOUND, LIFE_SOUND, "1up", false)
 		Audio.play_1d_sound(_sfx, false)
 		if is_instance_valid(Thunder._current_hud):

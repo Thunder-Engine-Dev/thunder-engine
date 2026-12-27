@@ -53,7 +53,13 @@ func _ready() -> void:
 
 ## Loads a node as current scene, call with call_deferred
 func load_scene_deferred(scene: Node) -> void:
-	if !scene: return
+	if !scene:
+		_pending_scenes.clear()
+		_current_scene_buffer = null
+		if Thunder.autosplitter.get_conf("pause_on_loading"):
+			Thunder.autosplitter.unpause_igt()
+		scene_change_failed.emit()
+		return
 	previous_scene_name = current_scene.name
 	previous_scene_path = current_scene.scene_file_path
 	current_scene.free()
@@ -71,25 +77,11 @@ func load_scene_deferred(scene: Node) -> void:
 ## Load a [PackedScene] and instantiate it as [Node], and then call [method load_scene] to make it current and shown
 ## Use with call_deferred
 func load_scene_from_packed(pck: PackedScene) -> void:
-	if !pck: return
-	if !pck.can_instantiate():
-		scene_change_failed.emit()
-		return
-	previous_scene_name = current_scene.name
-	previous_scene_path = current_scene.scene_file_path
-	current_scene.free()
-	var scene: Node = pck.instantiate()
-	
-	current_scene = scene
-	GlobalViewport.vp.add_child(current_scene)
-	_pending_scenes = []
-	scene_changed.emit(current_scene)
-	if Thunder.autosplitter.get_conf("pause_on_loading"):
-		Thunder.autosplitter.unpause_igt()
-	Thunder.autosplitter.il_internal = 0
-	Thunder.autosplitter.update_il_counter()
-	scene_ready.emit()
-	get_tree().paused = false
+	# Keep the current scene alive if the replacement cannot be instantiated.
+	var scene := pck.instantiate() if pck && pck.can_instantiate() else null
+	load_scene_deferred(scene)
+	if scene:
+		get_tree().paused = false
 
 
 ## Loads the scene from the given path and instantiates it
@@ -101,7 +93,7 @@ func goto_scene(path: String) -> void:
 	if Thunder.autosplitter.get_conf("pause_on_loading"):
 		Thunder.autosplitter.pause_igt()
 	if !_current_scene_buffer || _current_scene_buffer.resource_path != path:
-		_current_scene_buffer = load(path)
+		_current_scene_buffer = load(path) as PackedScene if ResourceLoader.exists(path) else null
 	_pending_scenes.append(_current_scene_buffer)
 	load_scene_from_packed.call_deferred(_current_scene_buffer)
 

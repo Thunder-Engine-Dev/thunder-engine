@@ -72,6 +72,9 @@ func load_all_profiles() -> void:
 		DirAccess.make_dir_absolute(&"user://saves/")
 	
 	var dir: DirAccess = DirAccess.open(&"user://saves/")
+	if !dir:
+		printerr("[Profile Manager] Cannot open saves directory: ", error_string(DirAccess.get_open_error()))
+		return
 	profiles = {}
 	
 	for file in dir.get_files():
@@ -149,21 +152,27 @@ func save_current_profile() -> void:
 	if current_profile.data.get("executed") && !Console.cv.can_save_with_console:
 		print("[Profile Manager] Save rejected! (Console)")
 		return
-	current_profile_saved.emit()
-	save_profile_data(current_profile.name, current_profile.data)
+	if save_profile_data(current_profile.name, current_profile.data):
+		current_profile_saved.emit()
 
 
-func save_profile_data(_name: StringName, _data: Dictionary) -> void:
+func save_profile_data(_name: StringName, _data: Dictionary) -> bool:
 	var data = JSON.stringify(_data)
 	
 	var file: FileAccess = FileAccess.open(
 		convert_to_path(_name),
 		FileAccess.WRITE
 	)
-	file.store_string(data)
-	file = null
+	if !file:
+		printerr("[Profile Manager] Cannot open profile ", _name, ": ", error_string(FileAccess.get_open_error()))
+		return false
+	if !file.store_string(data):
+		printerr("[Profile Manager] Cannot write profile ", _name, ": ", error_string(file.get_error()))
+		return false
+	file.close()
 	profile_data_saved.emit(_name)
 	print("[Profile Manager] Profile %s saved!" % _name)
+	return true
 
 
 func convert_to_path(file: StringName) -> StringName:

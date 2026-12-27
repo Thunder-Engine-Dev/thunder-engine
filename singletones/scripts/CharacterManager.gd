@@ -408,6 +408,7 @@ func add_suit(suit: PlayerSuit, power: String, character: String, override: bool
 	if !override && power in new_suit_dict[character]:
 		return
 	new_suit_dict[character][power] = suit
+	suits = new_suit_dict
 
 
 ## Merges a dictionary of suits into a character's suit list.

@@ -21,7 +21,12 @@ func save_binds() -> void:
 	var data = JSON.stringify(binds)
 	
 	var file: FileAccess = FileAccess.open(binds_path, FileAccess.WRITE)
-	file.store_string(data)
+	if !file:
+		printerr("[Debug Binds] Cannot open binds file: ", error_string(FileAccess.get_open_error()))
+		return
+	if !file.store_string(data):
+		printerr("[Debug Binds] Cannot write binds file: ", error_string(file.get_error()))
+		return
 	file.close()
 	
 	binds_saved.emit()
