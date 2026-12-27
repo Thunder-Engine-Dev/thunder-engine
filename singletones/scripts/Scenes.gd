@@ -150,7 +150,6 @@ func goto_scene_with_loading(path: String) -> void:
 ## Reload current scene
 func reload_current_scene() -> void:
 	scene_reloaded.emit()
-	pre_scene_changed.emit()
 	goto_scene(current_scene.scene_file_path)
 
 

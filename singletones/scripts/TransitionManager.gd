@@ -17,17 +17,9 @@ signal transition_end
 
 func accept_transition(trans: Transition) -> void:
 	clear_transition()
-	
-	if trans.correct_aspect_ratio:
-		GlobalViewport.center_container.add_child(trans)
-	else:
-		GlobalViewport.add_child(trans)
-	
+	# Built-in transitions emit start synchronously from _ready().
 	current_transition = trans
-	
-	trans.start.connect(func():
-		transition_start.emit()
-	)
+	trans.start.connect(transition_start.emit, CONNECT_ONE_SHOT)
 	trans.middle.connect(func():
 		transition_middle.emit()
 	)
@@ -37,6 +29,10 @@ func accept_transition(trans: Transition) -> void:
 			current_transition = null
 		trans.queue_free()
 	)
+	if trans.correct_aspect_ratio:
+		GlobalViewport.center_container.add_child(trans)
+	else:
+		GlobalViewport.add_child(trans)
 
 
 ## Immediately stops and removes [member current_transition].[br]

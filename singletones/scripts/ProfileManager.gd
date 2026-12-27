@@ -131,6 +131,15 @@ func load_profile(_name: StringName) -> Error:
 	var profile: Profile = Profile.new()
 	profile.name = _name
 	profile.data = dict
+	# Save pipes with a world selector read both parts, even for legacy
+	# profiles which only recorded the world. Keep the actual progress intact.
+	if profile.data.get("star_world"):
+		var selection: String = str(profile.data.get("star_numbers", ""))
+		if selection.is_empty():
+			selection = str(profile.data.get("world_numbers", ""))
+		if selection.get_slice_count("-") < 2 || selection.get_slice("-", 1).is_empty():
+			var world := maxi(1, selection.get_slice("-", 0).to_int())
+			profile.data.star_numbers = "%d-1" % world
 	
 	profiles[_name] = profile
 	return OK

@@ -161,6 +161,7 @@ func _apply_default_effects() -> void:
 func _create_2d_player(pos: Vector2, is_global: bool, is_permanent: bool = false) -> AudioStreamPlayer2D:
 	var player = AudioStreamPlayer2D.new()
 	if !is_permanent: player.finished.connect(player.queue_free)
+	if !is_global: Scenes.pre_scene_changed.connect(player.queue_free)
 	player.global_position = pos
 	GlobalViewport.add_child(player)
 	return player

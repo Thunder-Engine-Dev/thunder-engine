@@ -21,15 +21,14 @@ func update_label() -> void:
 		var prof: ProfileManager.Profile = ProfileManager.profiles[profile_name]
 		
 		var full_numbers: String = prof.get_world_numbers()
-		var world_numbers: Array = full_numbers.split("-")
-		if !world_numbers[0]:
+		var world := full_numbers.get_slice("-", 0)
+		if world.is_empty():
 			set_empty()
 			return
 		
 		pipe_save.is_empty = false
-		if world_numbers.size() < 2: world_numbers.append("0")
 		if _tweak:
-			full_numbers = world_numbers[0]
+			full_numbers = world
 		
 		text = text_template % full_numbers.replace("-", " - ")
 	else:

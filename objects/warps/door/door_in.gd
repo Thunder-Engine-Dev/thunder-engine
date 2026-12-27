@@ -119,18 +119,11 @@ func _physics_process(delta: float) -> void:
 			trans.speed_opening = -blur_opening_speed
 			
 			TransitionManager.accept_transition(trans)
-			await TransitionManager.transition_middle
-			TransitionManager.current_transition.paused = true
-			
-			pass_warp()
-			await get_tree().physics_frame
-			
-			if warp_to_scene: 
-				Scenes.scene_changed.connect(func(_current_scene):
-					TransitionManager.current_transition.paused = false
-				, CONNECT_ONE_SHOT)
-			else:
-				TransitionManager.current_transition.paused = false
+			await trans.middle
+			# Scene changes run before the next physics frame, when this door may
+			# already be gone. Let the blur open on its own after the warp.
+			if !trans.cancelled && TransitionManager.current_transition == trans:
+				pass_warp()
 		else: pass_warp()
 
 
