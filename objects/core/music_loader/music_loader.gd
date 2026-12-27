@@ -23,6 +23,9 @@ enum GLOBAL_TYPE {
 @export var play_immediately: bool = true
 @export var stop_all_music_on_start: bool = true
 @export var play_globally: GLOBAL_TYPE = GLOBAL_TYPE.NO
+## On Game Over, stop the level music and use the player's default death sound and delay.
+## Other deaths keep the level's custom settings. Pairs well with quick-respawn levels.
+@export var use_default_death_on_game_over: bool = false
 @export var can_pause: bool = false
 @export var volume_db: Array[float]
 @export var start_from_sec: Array[float]
@@ -61,18 +64,44 @@ func _ready() -> void:
 	set_process(false)
 	Audio.music_started.connect(_on_audio_music_started)
 	Audio.music_stopped.connect(_on_audio_music_stopped)
+	if use_default_death_on_game_over:
+		# The player may enter the tree after this loader, even on a music-preserving retry.
+		Scenes.scene_ready.connect(_connect_player_death, CONNECT_ONE_SHOT)
 	
 	# Named method (not a capturing lambda): scene changes can free this node
 	# before idle, and deferred lambdas then hit "Bad address index"
 	_sync_global_music_connection.call_deferred()
 	
 	if play_globally == GLOBAL_TYPE.CHECK_FOR_ONETIME_BLOCKS && !Data.values.onetime_blocks:
-		return
+		# A retry can also start with no surviving music or another level's track.
+		var player = Audio._music_channels.get(channel_id)
+		var tracks := _music_tracks()
+		if is_instance_valid(player) && !player.is_queued_for_deletion() \
+				&& player.playing && !player.stream_paused \
+				&& index < tracks.size() && player.stream == tracks[index]:
+			return
 	
 	if stop_all_music_on_start:
 		Audio.stop_all_musics()
 	
 	_change_music(index, channel_id)
+
+
+func _connect_player_death() -> void:
+	var player := Thunder._current_player
+	if player:
+		player.dying.connect(_on_player_dying.bind(player))
+
+
+func _on_player_dying(game_over: bool, player: Player) -> void:
+	if game_over:
+		player.death_music_override = null
+		player.death_stop_music = true
+		player.death_wait_time = 3.5
+
+
+func _music_tracks() -> Array[Resource]:
+	return music
 
 
 func _init_array(arr: Array) -> void:

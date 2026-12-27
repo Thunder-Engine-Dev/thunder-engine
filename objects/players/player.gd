@@ -17,6 +17,8 @@ signal starmaned(dur: float)
 signal starman_attacked
 signal warp_finished
 signal damaged
+## Emitted before choosing the death music and configuring the death body.
+signal dying(game_over: bool)
 signal died
 signal died_with_body(dead_player_body: Node2D)
 
@@ -488,6 +490,7 @@ func die(tags: Dictionary = {}, override_behavior: Callable = Callable()) -> voi
 
 	is_dying = true
 	_clear_player_state()
+	dying.emit(Thunder.is_game_over_on_death(death_check_for_lives))
 
 	if death_stop_music:
 		Audio.stop_all_musics()

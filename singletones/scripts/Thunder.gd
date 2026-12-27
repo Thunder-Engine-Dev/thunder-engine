@@ -178,6 +178,17 @@ func reset_player_state() -> void:
 	_current_player_state = null
 
 
+func is_game_over_on_death(check_for_lives: bool) -> bool:
+	return check_for_lives && !Console.cv.infinite_lives && Data.values.lives == 0
+
+
+func prepare_player_respawn() -> void:
+	reset_player_state()
+	if !Console.cv.infinite_lives:
+		Data.values.lives -= 1
+	Data.values.onetime_blocks = false
+
+
 ## Pauses game
 func set_pause_game(pause: bool) -> void:
 	get_tree().paused = pause

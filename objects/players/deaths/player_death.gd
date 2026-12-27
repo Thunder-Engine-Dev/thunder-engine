@@ -27,7 +27,7 @@ func _ready() -> void:
 	var has_gameover: bool = _init_game_over()
 	if has_gameover:
 		return
-	_reset_data_values()
+	Thunder.prepare_player_respawn()
 	_start_transition()
 
 
@@ -41,19 +41,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _init_game_over() -> bool:
-	if !Console.cv.infinite_lives && check_for_lives && Data.values.lives == 0:
+	if Thunder.is_game_over_on_death(check_for_lives):
 		if is_instance_valid(Thunder._current_hud):
 			Thunder._current_hud.game_over()
 		return true
 	return false
-
-
-func _reset_data_values() -> void:
-	Thunder._current_player_state = null
-	Thunder._current_player_state_path = ""
-	if !Console.cv.infinite_lives:
-		Data.values.lives -= 1
-	Data.values.onetime_blocks = false
 
 
 func _start_transition() -> void:
