@@ -12,22 +12,31 @@ enum GLOBAL_TYPE {
 	ALWAYS_PLAY_GLOBALLY
 }
 
+## Tracks available in this scene. Per-track arrays below (`volume_db`, `start_from_sec`, etc.) use the same indices.
 @export var music: Array[Resource]
+## Currently selected track in `music`. Changing this at runtime switches to that track.
 @export var index: int = 0:
 	set(i):
 		if index == i: return
 		index = i
 		_change_music(i, channel_id)
 
+## `Audio` music channel used by this loader. Channel 98 is reserved for bonus music (Starman / P-Switch).
 @export var channel_id: int = 1
+## Start playing right away on load or track change. If disabled, the track is buffered until resumed.
 @export var play_immediately: bool = true
+## Stop all currently playing music channels when this loader starts up.
 @export var stop_all_music_on_start: bool = true
+## Keep the track playing across scene changes. `CHECK_FOR_ONETIME_BLOCKS` avoids restarting the same track on retries; `ALWAYS_PLAY_GLOBALLY` always carries it over.
 @export var play_globally: GLOBAL_TYPE = GLOBAL_TYPE.NO
 ## On Game Over, stop the level music and use the player's default death sound and delay.
 ## Other deaths keep the level's custom settings. Pairs well with quick-respawn levels.
 @export var use_default_death_on_game_over: bool = false
+## Pause the music when the game is paused. Leave off if the track should keep playing in pause menus.
 @export var can_pause: bool = false
+## Per-track volume offset in dB (0.0 by default).
 @export var volume_db: Array[float]
+## Per-track starting playback offset in seconds (0.0 by default).
 @export var start_from_sec: Array[float]
 ## If [code]true[/code] for a track, its pitch/speed follows [member Engine.time_scale]
 ## so the music stays in sync with game speed.
