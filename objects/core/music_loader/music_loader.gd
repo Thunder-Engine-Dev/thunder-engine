@@ -53,8 +53,11 @@ var buffer: Array = []
 var is_paused: bool = false
 
 const BONUS_CHANNEL := 98
+const BONUS_FADE_SEC := 1.5
 var _star_music: AudioStream
+var _star_timer: Timer
 var _switch_music: AudioStream
+var _switch_timer: Timer
 var _switch_position := 0.0
 var _bonus_music: AudioStream
 
@@ -71,6 +74,7 @@ func _ready() -> void:
 	if sync_with_time_scale.size() < music.size():
 		sync_with_time_scale.resize(music.size())
 	set_process(false)
+	set_physics_process(false)
 	Audio.music_started.connect(_on_audio_music_started)
 	Audio.music_stopped.connect(_on_audio_music_stopped)
 	if use_default_death_on_game_over:
@@ -166,17 +170,21 @@ func _apply_global_music_meta(player: AudioStreamPlayer) -> void:
 		player.set_meta(&"play_when_scene_changed", true)
 
 
-func set_starman_music(track: AudioStream) -> void:
+func set_starman_music(track: AudioStream, timer: Timer = null) -> void:
 	if track && !_star_music && _switch_music:
 		var channel: AudioStreamPlayer = Audio._music_channels.get(BONUS_CHANNEL)
 		if is_instance_valid(channel) && channel.playing && channel.stream == _switch_music:
 			_switch_position = channel.get_playback_position()
 	_star_music = track
+	_star_timer = timer
 	_update_bonus_music()
 
 
-func set_p_switch_music(track: AudioStream) -> void:
+func set_p_switch_music(track: AudioStream, timer: Timer = null) -> void:
 	_switch_music = track
+	# Only fade as the last active switch runs out.
+	if !timer || !is_instance_valid(_switch_timer) || timer.time_left >= _switch_timer.time_left:
+		_switch_timer = timer
 	_switch_position = 0.0
 	# Another switch extends the timer beyond the end of the non-looping track.
 	_update_bonus_music(track != null && !_star_music)
@@ -184,8 +192,24 @@ func set_p_switch_music(track: AudioStream) -> void:
 
 func clear_bonus_music() -> void:
 	_star_music = null
+	_star_timer = null
 	_switch_music = null
+	_switch_timer = null
 	_update_bonus_music()
+
+
+func _physics_process(_delta: float) -> void:
+	# Follow the active timer. A stop-after-fade tween could stop the next
+	# track on this same player, or keep fading after a second star.
+	var timer := _star_timer if _star_music else _switch_timer
+	if !is_instance_valid(timer) || timer.is_stopped():
+		return
+	var channel: AudioStreamPlayer = Audio._music_channels.get(BONUS_CHANNEL)
+	if !is_instance_valid(channel) || channel.stream != _bonus_music:
+		return
+	var volume := minf(1.0, timer.time_left / BONUS_FADE_SEC)
+	if !is_equal_approx(channel.volume_linear, volume):
+		channel.volume_linear = volume
 
 
 func _update_bonus_music(restart: bool = false) -> void:
@@ -196,6 +220,7 @@ func _update_bonus_music(restart: bool = false) -> void:
 		play_immediately = false
 		pause_music()
 	_bonus_music = next
+	set_physics_process(next != null)
 	if next:
 		# Let Audio replace the stream in place, including a pending same-frame request.
 		var offset := 0.0 if _star_music else _switch_position
@@ -304,6 +329,9 @@ func _on_audio_music_started(ch_id: int) -> void:
 
 
 func _on_audio_music_stopped(ch_id: int, _fading: bool) -> void:
+	if ch_id == BONUS_CHANNEL:
+		# An external fade (e.g. a boss encounter) owns the channel now.
+		set_physics_process(false)
 	if !_sync_time_scale || ch_id != channel_id:
 		return
 	_stop_time_scale_sync()

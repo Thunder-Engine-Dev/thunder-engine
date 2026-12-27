@@ -447,7 +447,7 @@ func starman(duration: float = 10, music: AudioStream = STARMAN_MUSIC) -> void:
 		var track := CharacterManager.get_sound_replace(music, music, "starman", false)
 		if "loop" in track:
 			track.loop = true
-		loader.set_starman_music(track)
+		loader.set_starman_music(track, timer_starman)
 	starmaned.emit(duration)
 	stars.emitting = true
 
