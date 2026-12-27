@@ -33,11 +33,11 @@ func _on_body_entered(body: Node2D) -> void:
 			if !body.warp_finished.is_connected(_on_warp_finished):
 				body.warp_finished.connect(_on_warp_finished, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 			return
-		if body.is_starman():
+		if body.is_starman() || body.debug_invincible:
 			var underwater := body.get_node_or_null(^"Underwater")
 			if underwater && underwater.has_method(&"register_swimming_area"):
 				underwater.register_swimming_area(self, true)
-		elif !body.debug_invincible:
+		else:
 			body.die()
 	if body.is_in_group(&"#lava_body"):
 		if body is Player && body.warp != Player.Warp.NONE:

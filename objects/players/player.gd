@@ -443,11 +443,14 @@ func starman(duration: float = 10, music: AudioStream = STARMAN_MUSIC) -> void:
 	timer_starman.start(duration)
 	invincible(duration)
 	var loader = Scenes.current_scene.get_node_or_null("MusicLoader")
-	if loader && loader.has_method(&"set_starman_music") && music && !completed:
-		var track := CharacterManager.get_sound_replace(music, music, "starman", false)
-		if track && "loop" in track:
-			track.loop = true
-		loader.set_starman_music(track, timer_starman)
+	if loader && loader.has_method(&"set_starman_music") && !completed:
+		if music:
+			var track := CharacterManager.get_sound_replace(music, music, "starman", false)
+			if track && "loop" in track:
+				track.loop = true
+			loader.set_starman_music(track, timer_starman)
+		else:
+			loader.set_starman_music(null)
 	starmaned.emit(duration)
 	stars.emitting = true
 

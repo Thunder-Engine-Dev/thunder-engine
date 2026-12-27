@@ -522,7 +522,9 @@ func _small_swimmer_at_surface() -> bool:
 	for hit in player.get_world_2d().direct_space_state.intersect_shape(_surface_query):
 		if hit.collider.is_in_group(&"#water") && hit.collider.get(&"can_swim") != false:
 			return false
-	return true
+	# A dry probe above a flooded tunnel can be inside or beyond its ceiling.
+	var rise := _surface_query.transform.origin - player.head.global_position
+	return !player.test_move(player.global_transform, rise)
 
 
 #= Head
@@ -551,7 +553,8 @@ func _head_process() -> void:
 				_head_signal_cooldown = player.HEAD_SIGNAL_COOLDOWN
 	
 	player.bubbler.paused = player.is_underwater_out
-	if !player.is_underwater_out && player.is_underwater && suit.type == PlayerSuit.Type.SMALL:
+	# At the ceiling the head sensor itself can leave the water between strokes.
+	if player.is_underwater && suit.type == PlayerSuit.Type.SMALL:
 		player.is_underwater_out = _small_swimmer_at_surface()
 	
 	if !player.is_on_ceiling(): return

@@ -40,6 +40,8 @@ func set_off(player: Player) -> void:
 	player.stop_flashing()
 	if player.is_starman():
 		player.timer_invincible.start(player.timer_starman.time_left)
+	else:
+		player.underwater.check_lava_contact()
 
 
 func get_argument_options(args: PackedStringArray, index: int) -> Array:

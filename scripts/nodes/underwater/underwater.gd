@@ -17,6 +17,7 @@ var _swimming_areas: Dictionary[Area2D, bool] = {}
 func _ready() -> void:
 	if par is Player:
 		par.suit_changed.connect(_on_suit_changed)
+		par.warp_finished.connect(check_lava_contact, CONNECT_DEFERRED)
 
 
 func register_swimming_area(area: Area2D, is_lava: bool = false) -> bool:
@@ -55,6 +56,10 @@ func _on_starman_timeout() -> void:
 	if !is_inside_tree() || !_swimming_areas.find_key(true):
 		return
 	await get_tree().physics_frame
+	check_lava_contact()
+
+
+func check_lava_contact() -> void:
 	if !is_inside_tree() || par != Thunder._current_player || par.completed || par.is_starman() || par.debug_invincible:
 		return
 	for area in _swimming_areas:
