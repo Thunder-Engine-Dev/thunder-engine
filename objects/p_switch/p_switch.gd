@@ -26,7 +26,7 @@ const P_SWITCH_METADATA = "P_SWITCH_COUNT"
 @export var appear_speed: float = 0.5
 @export var appear_visible: float = 28
 
-var _music_faded: int = 0
+var _runout_played := false
 
 func _physics_process(delta: float) -> void:
 	if !appear_distance:
@@ -40,21 +40,11 @@ func _physics_process(delta: float) -> void:
 	if !duration.is_stopped() && \
 		duration.time_left > 0.0 && \
 		duration.time_left < 2 && \
-		_music_faded == 0 && \
+		!_runout_played && \
 		_metadata_get_p_count() <= 1:
-			_music_faded = 1
+			_runout_played = true
 			var _snd = CharacterManager.get_sound_replace(P_SWITCH_RUNOUT, P_SWITCH_RUNOUT, "bonus_run_out", false)
 			Audio.play_1d_sound(_snd, false)
-	
-	if !duration.is_stopped() && \
-		duration.time_left > 0.0 && \
-		duration.time_left < 1.5 && \
-		_music_faded < 2 && \
-		_metadata_get_p_count() <= 1:
-			_music_faded = 2
-			var pl: Player = Thunder._current_player
-			if pl && !pl.is_starman():
-				Audio.stop_music_channel(98, true)
 
 
 func appear_process(delta: float) -> void:
@@ -89,25 +79,13 @@ func active() -> void:
 
 
 func _on_activation(player: Player) -> void:
-	if !duration.is_stopped(): return
-	
-	_music_faded = 0
-	var mus_loader = Scenes.current_scene.get_node_or_null("MusicLoader")
-	if !mus_loader: return
-	mus_loader.play_immediately = false
-	mus_loader.pause_music()
-	for i in Audio._music_tweens:
-		i.kill()
-	Audio._music_tweens.clear()
-	if Audio._music_channels.has(98) && is_instance_valid(Audio._music_channels[98]):
-		_stop_music()
-	if !is_instance_valid(player): return
-	if !player.died.is_connected(_stop_music):
-		player.died.connect(_stop_music, CONNECT_ONE_SHOT)
+	if !duration.is_stopped() || !is_instance_valid(player) || player.completed: return
+	_runout_played = false
 	activated.emit()
 	active()
-	var _snd = CharacterManager.get_sound_replace(p_switch_music, p_switch_music, "p_switch", false)
-	Audio.play_music(_snd, 98, { volume = 0 }, false, false)
+	var mus_loader = Scenes.current_scene.get_node_or_null("MusicLoader")
+	if mus_loader:
+		mus_loader.set_p_switch_music(CharacterManager.get_sound_replace(p_switch_music, p_switch_music, "p_switch", false))
 
 
 func _on_duration_timeout() -> void:
@@ -122,7 +100,6 @@ func _on_duration_timeout() -> void:
 	sprite.play(&"default")
 	if _metadata_get_p_count() <= 0:
 		_swap_coins_and_bricks.call_deferred()
-		_stop_music()
 	if !duration.is_stopped():
 		duration.stop()
 	
@@ -130,22 +107,9 @@ func _on_duration_timeout() -> void:
 	if !is_instance_valid(player): return
 	if player.completed: return
 	if _metadata_get_p_count() > 0: return
-	if player.died.is_connected(_stop_music):
-		player.died.disconnect(_stop_music)
-	_music_faded = 0
 	var mus_loader = Scenes.current_scene.get_node_or_null("MusicLoader")
-	if !mus_loader: return
-	if mus_loader.is_paused:
-		mus_loader.play_immediately = true
-		mus_loader.unpause_music()
-	elif !mus_loader.buffer.is_empty():
-		mus_loader.play_immediately = true
-		mus_loader.play_buffered()
-		print("Played buffered")
-
-
-func _stop_music() -> void:
-	Audio.stop_music_channel(98, false)
+	if mus_loader:
+		mus_loader.set_p_switch_music(null)
 
 
 func _swap_coins_and_bricks() -> void:

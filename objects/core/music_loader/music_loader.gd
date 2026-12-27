@@ -40,6 +40,12 @@ enum GLOBAL_TYPE {
 var buffer: Array = []
 var is_paused: bool = false
 
+const BONUS_CHANNEL := 98
+var _star_music: AudioStream
+var _switch_music: AudioStream
+var _switch_position := 0.0
+var _bonus_music: AudioStream
+
 var _crossfade: bool = SettingsManager.get_tweak("replace_circle_transitions_with_fades", false)
 var _sync_time_scale: bool = false
 var _synced_player: AudioStreamPlayer
@@ -120,6 +126,53 @@ func _sync_global_music_connection() -> void:
 func _apply_global_music_meta(player: AudioStreamPlayer) -> void:
 	if play_globally && is_instance_valid(player):
 		player.set_meta(&"play_when_scene_changed", true)
+
+
+func set_starman_music(track: AudioStream) -> void:
+	if track && !_star_music && _switch_music:
+		var channel: AudioStreamPlayer = Audio._music_channels.get(BONUS_CHANNEL)
+		if is_instance_valid(channel) && channel.playing && channel.stream == _switch_music:
+			_switch_position = channel.get_playback_position()
+	_star_music = track
+	_update_bonus_music()
+
+
+func set_p_switch_music(track: AudioStream) -> void:
+	_switch_music = track
+	_switch_position = 0.0
+	# Another switch extends the timer beyond the end of the non-looping track.
+	_update_bonus_music(track != null && !_star_music)
+
+
+func clear_bonus_music() -> void:
+	_star_music = null
+	_switch_music = null
+	_update_bonus_music()
+
+
+func _update_bonus_music(restart: bool = false) -> void:
+	var next := _star_music if _star_music else _switch_music
+	if next == _bonus_music && !restart:
+		return
+	if !_bonus_music:
+		play_immediately = false
+		pause_music()
+	_bonus_music = next
+	if next:
+		# Let Audio replace the stream in place, including a pending same-frame request.
+		var offset := 0.0 if _star_music else _switch_position
+		Audio.play_music(next, BONUS_CHANNEL, {volume = 0, start_from_sec = offset})
+		return
+
+	Audio.stop_music_channel(BONUS_CHANNEL, false)
+	play_immediately = true
+	if !buffer.is_empty():
+		var pending := buffer
+		buffer = []
+		is_paused = false
+		play_buffered(pending)
+	elif is_paused:
+		unpause_music()
 
 
 func pause_music(ind: int = index, ch_id: int = channel_id) -> void:

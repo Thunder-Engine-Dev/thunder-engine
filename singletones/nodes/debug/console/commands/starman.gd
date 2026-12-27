@@ -14,6 +14,4 @@ func execute(args:Array) -> Command.ExecuteResult:
 	if !args.is_empty() && float(args[0]):
 		starman_duration = float(args[0])
 	player.starman(starman_duration)
-	player._starman_runout_played = false
-	player._starman_faded = false
 	return Command.ExecuteResult.new("Success")
