@@ -95,6 +95,7 @@ var running_grace: float
 var crouch_forced: bool
 
 var is_climbing: bool
+var _climbable_areas: Dictionary[int, bool] = {}
 var is_sliding: bool
 var is_crouching: bool
 var is_skidding: bool
@@ -247,6 +248,37 @@ func _physics_process(delta: float) -> void:
 		_controls_initialized = true
 
 
+func enter_climbable_area(area: Area2D) -> void:
+	if !is_dying:
+		_climbable_areas[area.get_instance_id()] = true
+
+
+func leave_climbable_area(area: Area2D) -> void:
+	if _climbable_areas.erase(area.get_instance_id()) && _climbable_areas.is_empty():
+		is_climbing = false
+
+
+func _exit_tree() -> void:
+	_clear_player_state()
+
+
+func _clear_player_state() -> void:
+	_climbable_areas.clear()
+	is_climbing = false
+	_release_suit_pause()
+
+
+func _release_suit_pause() -> void:
+	if !_suit_tree_paused:
+		return
+	_suit_tree_paused = false
+	if is_instance_valid(sprite):
+		sprite.process_mode = Node.PROCESS_MODE_INHERIT
+	get_tree().paused = false
+	if is_instance_valid(Scenes.custom_scenes.get("pause")):
+		Scenes.custom_scenes.pause._no_unpause = false
+
+
 func change_suit(to: PlayerSuit, appear: bool = true, forced: bool = false) -> void:
 	_force_suit = forced
 	_suit_appear = appear
@@ -315,10 +347,9 @@ func change_suit(to: PlayerSuit, appear: bool = true, forced: bool = false) -> v
 		Scenes.custom_scenes.pause._no_unpause = true
 		sprite.process_mode = Node.PROCESS_MODE_ALWAYS
 		await get_tree().create_timer(suit.appearing_time_sec, true, true).timeout
-		sprite.process_mode = Node.PROCESS_MODE_INHERIT
-		_suit_tree_paused = false
-		get_tree().paused = false
-		Scenes.custom_scenes.pause._no_unpause = false
+		if !is_inside_tree() || is_dying:
+			return
+		_release_suit_pause()
 	if !appear && sprite.animation in ["appear", "attack", "attack_air"]:
 		sprite.animation = "default"
 
@@ -428,6 +459,7 @@ func die(tags: Dictionary = {}, override_behavior: Callable = Callable()) -> voi
 		return
 
 	is_dying = true
+	_clear_player_state()
 
 	if death_stop_music:
 		Audio.stop_all_musics()

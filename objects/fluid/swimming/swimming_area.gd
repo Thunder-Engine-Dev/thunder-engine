@@ -2,7 +2,22 @@ extends Area2D
 
 const WATER_SPRAY: PackedScene = preload("res://engine/objects/effects/sprays/water_spray.tscn")
 
-@export var can_swim: bool = true
+@export var can_swim: bool = true:
+	set(value):
+		if can_swim == value:
+			return
+		can_swim = value
+		if !is_inside_tree() || !monitoring:
+			return
+		# Toggling swimming does not produce new overlap notifications.
+		for body in get_overlapping_bodies():
+			var underwater := body.get_node_or_null(^"Underwater")
+			if !underwater || !underwater.has_method(&"register_swimming_area"):
+				continue
+			if can_swim:
+				underwater.register_swimming_area(self)
+			else:
+				underwater.unregister_swimming_area(self)
 
 var _is_ready: bool
 
@@ -13,17 +28,22 @@ func _ready() -> void:
 	# Body in/out of water
 	body_entered.connect(
 		func(body: Node2D) -> void:
-			if body.has_node("Underwater") && !body.get(&"is_underwater"):
+			if !is_instance_valid(body) || body.is_queued_for_deletion():
+				return
+			if body.has_node("Underwater"):
 				var underwater: Node = body.get_node("Underwater")
-				if can_swim:
+				var entering: bool = !body.get(&"is_underwater")
+				if can_swim && underwater.has_method(&"register_swimming_area"):
+					entering = underwater.register_swimming_area(self)
+				elif can_swim && entering:
+					# Specialized handlers such as beetroot_drown take no arguments.
 					underwater.in_water()
-				if !_is_ready:
-					return
-				if "warp" in body && body.warp != 0:
-					return
-				if "spray_offset" in underwater:
-					self._spray.call_deferred(body, underwater.spray_offset)
-			if body.is_in_group(&"#water_body") && body:
+				if entering:
+					if !_is_ready || ("warp" in body && body.warp != 0):
+						return
+					if "spray_offset" in underwater:
+						self._spray.call_deferred(body, underwater.spray_offset)
+			if body.is_in_group(&"#water_body"):
 				if body is Player && body.warp != Player.Warp.NONE:
 					return
 				if _is_ready:
@@ -36,16 +56,18 @@ func _ready() -> void:
 		func(body: Node2D) -> void:
 			if !is_instance_valid(body) || body.is_queued_for_deletion():
 				return
-			if body.has_node("Underwater") && body.get(&"is_underwater"):
+			if body.has_node("Underwater"):
 				var underwater: Node = body.get_node("Underwater")
-				if can_swim:
+				var leaving: bool = body.get(&"is_underwater") == true
+				if can_swim && underwater.has_method(&"unregister_swimming_area"):
+					leaving = underwater.unregister_swimming_area(self)
+				elif can_swim && leaving:
 					underwater.out_of_water()
-				if !_is_ready:
-					return
-				if "warp" in body && body.warp != 0:
-					return
-				if "spray_offset" in underwater:
-					self._spray.call_deferred(body, underwater.spray_offset)
+				if leaving:
+					if !_is_ready || ("warp" in body && body.warp != 0):
+						return
+					if "spray_offset" in underwater:
+						self._spray.call_deferred(body, underwater.spray_offset)
 			if body.is_in_group(&"#water_body"):
 				if body is Player && body.warp != Player.Warp.NONE:
 					return
@@ -61,13 +83,19 @@ func _ready() -> void:
 					area.got_in_water()
 					area_got_in_water_at.emit(area.global_position)
 	)
-	if Scenes.current_scene is Stage2D:
-		await Scenes.current_scene.stage_ready
+	var stage := Scenes.current_scene
+	if stage is Stage2D && !stage._is_stage_ready:
+		await stage.stage_ready
+		if !is_inside_tree():
+			return
 	await get_tree().physics_frame
-	_is_ready = true
+	if is_inside_tree():
+		_is_ready = true
 
 
 func _spray(on: Node2D, offset: Vector2) -> void:
+	if !is_instance_valid(on) || !on.is_inside_tree():
+		return
 	NodeCreator.prepare_2d(WATER_SPRAY, on).bind_global_transform(offset).create_2d().call_method(
 		func(spray: Node2D) -> void:
 			if on is GravityBody2D:

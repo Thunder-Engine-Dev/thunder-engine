@@ -2,10 +2,12 @@ extends Node
 
 func in_water() -> void:
 	var beet = $".."
+	if beet.drown:
+		return
+	beet.drown = true
 	beet.run_out.emit()
 	beet.bounces_left = 0
 	beet.collision_mask = 128
-	beet.drown = true
 	beet.speed.x = 0
 	var par = $".."
 	if par.has_meta(&"uid"):
