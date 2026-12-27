@@ -72,7 +72,6 @@ signal stopwatch_cancelled
 signal values_reset
 
 const SAVE_COUNTERS := ["coins", "lives", "score", "prev_score", "checkpoint", "deaths"]
-
 var life_on_hundred_coins: bool = true
 
 ## JSON numbers are floats. Reject fractions and overflow before converting counters.
@@ -113,13 +112,9 @@ func add_coin(amount: int = 1) -> void:
 	values.coins = total
 	if total >= 100 && life_on_hundred_coins:
 		@warning_ignore("integer_division")
-		var extra_lives := total / 100
+		var extra_lives := mini(total / 100, 10)
 		values.coins = total % 100
-		# Thunder.add_lives accepts at most ten lives per call.
-		while extra_lives > 0:
-			var count := mini(extra_lives, 10)
-			Thunder.add_lives(count)
-			extra_lives -= count
+		Thunder.add_lives(extra_lives)
 		var _sfx = CharacterManager.get_sound_replace(LIFE_SOUND, LIFE_SOUND, "1up", false)
 		Audio.play_1d_sound(_sfx, false)
 		if is_instance_valid(Thunder._current_hud):

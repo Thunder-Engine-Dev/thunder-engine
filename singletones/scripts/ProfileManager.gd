@@ -50,6 +50,16 @@ class Profile:
 		return StringName(world_text(data.get("world_numbers")))
 
 	static func world_text(value: Variant) -> String:
+		if value is Array:
+			var parts := PackedStringArray()
+			for part in value:
+				if part is Array:
+					return ""
+				var text := world_text(part)
+				if text.is_empty():
+					return ""
+				parts.append(text)
+			return "-".join(parts)
 		if value is String || value is StringName:
 			return value
 		# Legacy saves may contain only a numeric world.

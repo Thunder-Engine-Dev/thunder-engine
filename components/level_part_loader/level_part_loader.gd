@@ -16,21 +16,21 @@ var current_ref: Node
 
 func _ready() -> void:
 	var saved = Data.values.get("checkpoint", -1)
-	if !Data.is_save_integer(saved):
-		return
-	var checkpoint := int(saved)
-	if checkpoint == -1:
-		switch_to_part.call_deferred(0)
-	elif checkpoint >= 0 && checkpoint < checkpoints_part_indexes.size():
-		switch_to_part.call_deferred(checkpoints_part_indexes[checkpoint])
+	var checkpoint := int(saved) if Data.is_save_integer(saved) else -1
+	var part_index := checkpoints_part_indexes.find(checkpoint)
+	if !_has_part(part_index):
+		part_index = 0
+	switch_to_part.call_deferred(part_index)
+
+
+func _has_part(index: int) -> bool:
+	return index >= 0 && index < level_parts.size() && level_parts[index] && level_parts[index].can_instantiate()
 
 
 ## Switch to the specified part, and remove the previous one if exists.[br]
 ## Example usage: [signal player_warped_to_pipe_out] signal of Pipe In.
 func switch_to_part(index: int) -> void:
-	if index < 0 || index >= level_parts.size():
-		return
-	if !level_parts[index] || !level_parts[index].can_instantiate():
+	if !_has_part(index):
 		return
 	var part = level_parts[index].instantiate()
 	if !part:
