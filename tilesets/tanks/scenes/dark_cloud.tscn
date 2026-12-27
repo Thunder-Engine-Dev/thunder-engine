@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://6a6c8f233eb4"]
 
-[ext_resource type="Texture2D" uid="uid://938e3b71abe64" path="res://engine/tilesets/tanks/gfx/dark_cloud.png" id="1_ewnkg"]
-[ext_resource type="Texture2D" uid="uid://5d7d9415ad244" path="res://engine/tilesets/overworld/gfx/cloud_light_effect.png" id="2_odeqv"]
+[ext_resource type="Texture2D" uid="uid://ckkrsxq6hjd8" path="res://engine/tilesets/tanks/gfx/dark_cloud.png" id="1_ewnkg"]
+[ext_resource type="Texture2D" uid="uid://dcda5qmebxxtr" path="res://engine/tilesets/overworld/gfx/cloud_light_effect.png" id="2_odeqv"]
 [ext_resource type="Script" uid="uid://0h3x5dwndovw" path="res://engine/scripts/nodes/effects/quality_visible.gd" id="3_10ovo"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bjlmo"]

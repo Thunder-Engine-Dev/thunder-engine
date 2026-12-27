@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://cnw7t13m2bojq" path="res://engine/tilesets/underground/gfx/underground_lamp.png" id="1_11t3v"]
 [ext_resource type="Script" uid="uid://0h3x5dwndovw" path="res://engine/scripts/nodes/effects/quality_visible.gd" id="2_ks8ed"]
 [ext_resource type="Script" uid="uid://d6cfbd39ac814" path="res://engine/tilesets/underground/gfx/fancy/light_pulse.gd" id="3_1lsjx"]
-[ext_resource type="Texture2D" uid="uid://8056f359e97f4" path="res://engine/tilesets/underground/gfx/fancy/lamp_minimum_light.png" id="4_1lsjx"]
+[ext_resource type="Texture2D" uid="uid://c3v7pns8vn7d0" path="res://engine/tilesets/underground/gfx/fancy/lamp_minimum_light.png" id="4_1lsjx"]
 [ext_resource type="Script" uid="uid://f26deea77e7a4" path="res://engine/tilesets/underground/gfx/fancy/light_pulse_minimum.gd" id="5_v5xls"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ngcfx"]

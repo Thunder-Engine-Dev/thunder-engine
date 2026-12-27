@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://ef26d1d7a11b4" path="res://engine/tilesets/underground/scenes/lamp-castle.tscn" id="1_8vpgh"]
 [ext_resource type="Script" uid="uid://0h3x5dwndovw" path="res://engine/scripts/nodes/effects/quality_visible.gd" id="2_bcl88"]
-[ext_resource type="Texture2D" uid="uid://8056f359e97f4" path="res://engine/tilesets/underground/gfx/fancy/lamp_minimum_light.png" id="3_x7bo4"]
+[ext_resource type="Texture2D" uid="uid://c3v7pns8vn7d0" path="res://engine/tilesets/underground/gfx/fancy/lamp_minimum_light.png" id="3_x7bo4"]
 [ext_resource type="Script" uid="uid://f26deea77e7a4" path="res://engine/tilesets/underground/gfx/fancy/light_pulse_minimum.gd" id="4_acicj"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sckg0"]
