@@ -87,12 +87,12 @@ func _ready():
 
 func _input(event: InputEvent) -> void:
 	if !debug_mode && !SettingsManager.get_tweak("console_enabled", false): return
-	if event.is_action_pressed("ui_accept") && has_focus():
-		execute()
-	
 	if !visible || !has_focus(): return
-	if event is InputEventKey && event.is_pressed():
-		_handle_command_input(event)
+	if event is InputEventKey:
+		if event.is_pressed():
+			_handle_command_input(event)
+	elif event.is_action_pressed(&"ui_accept"):
+		execute()
 
 
 func load_commands(dir: String) -> void:
@@ -115,7 +115,10 @@ func _physics_process(delta: float) -> void:
 
 func _handle_command_input(event: InputEventKey) -> void:
 	var handled: bool = true
-	if event.is_action(&"ui_up"):
+	if event.keycode in [KEY_ENTER, KEY_KP_ENTER] || event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		if !event.echo:
+			execute()
+	elif event.is_action(&"ui_up"):
 		move_history(1)
 	elif event.is_action(&"ui_down"):
 		move_history(-1)
