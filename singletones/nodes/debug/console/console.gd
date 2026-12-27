@@ -29,6 +29,7 @@ var cv: Dictionary = {
 	can_save_suspended_with_console = false,
 	platform_collision_shown = false,
 	unlimited_player_projectiles = false,
+	infinite_lives = false,
 	object_names_shown = false,
 }
 
@@ -48,6 +49,8 @@ func _ready():
 		debug_mode = true
 	
 	load_commands("res://engine/singletones/nodes/debug/console/commands/")
+	if commands.has("inflives"):
+		commands["inflife"] = commands["inflives"] # Legacy name shown in the tweaks menu.
 	if DirAccess.dir_exists_absolute("res://commands"):
 		load_commands("res://commands/")
 	

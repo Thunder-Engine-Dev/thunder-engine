@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _init_game_over() -> bool:
-	if check_for_lives && Data.values.lives == 0:
+	if !Console.cv.infinite_lives && check_for_lives && Data.values.lives == 0:
 		if is_instance_valid(Thunder._current_hud):
 			Thunder._current_hud.game_over()
 		return true
@@ -51,7 +51,8 @@ func _init_game_over() -> bool:
 func _reset_data_values() -> void:
 	Thunder._current_player_state = null
 	Thunder._current_player_state_path = ""
-	Data.values.lives -= 1
+	if !Console.cv.infinite_lives:
+		Data.values.lives -= 1
 	Data.values.onetime_blocks = false
 
 
