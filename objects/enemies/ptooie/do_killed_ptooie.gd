@@ -26,7 +26,9 @@ func _ready() -> void:
 	var min_quality_offset: Vector2 = vars.get("min_quality_offset", Vector2.ZERO)
 	
 	if death.is_empty(): return
-	var death_node: Node2D = enemy_attacked.get_node_or_null(death).duplicate()
+	var death_source: Node2D = enemy_attacked.get_node_or_null(death) as Node2D
+	if !death_source: return
+	var death_node: Node2D = death_source.duplicate() as Node2D
 	if !death_node: return
 	
 	if !attacker_speed:

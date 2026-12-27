@@ -120,7 +120,7 @@ func _play_voice_line() -> void:
 		_voices = CharacterManager.get_voice_line("checkpoint")
 	
 	var checkpoint_wait_tweak = CharacterManager.get_global_tweak("checkpoint_sound_delay_sec")
-	if !checkpoint_wait_tweak || !checkpoint_wait_tweak is int || !checkpoint_wait_tweak is float:
+	if typeof(checkpoint_wait_tweak) not in [TYPE_INT, TYPE_FLOAT]:
 		checkpoint_wait_tweak = 0.5
 	if voice_line_delay_override:
 		checkpoint_wait_tweak = voice_line_delay_override
@@ -131,7 +131,8 @@ func _play_voice_line() -> void:
 
 
 func _on_checkpoint_wait_timeout(_voices: Array) -> void:
-	Audio.play_1d_sound(_voices[randi_range(0, len(_voices) - 1)], false)
+	if !_voices.is_empty():
+		Audio.play_1d_sound(_voices.pick_random(), false)
 	if SettingsManager.get_quality() == SettingsManager.QUALITY.MAX:
 		text_max_quality.show()
 		text_max_quality.scale = Vector2.ZERO

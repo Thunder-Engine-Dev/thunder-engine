@@ -3,7 +3,7 @@ extends Area2D
 const Icicle := preload("icicle_breakable.tscn")
 
 @export_enum("Left:-1", "Right:1") var icicle_creation_moving_direction: int = 1
-@export_range(0, 256, 0.1, "or_greater", "suffix:px") var icicle_width: float = 32
+@export_range(0.1, 256, 0.1, "or_greater", "suffix:px") var icicle_width: float = 32
 @export_range(0, 5, 0.01, "or_greater", "suffix:s") var icicle_creation_interval: float = 0.25
 @export_group("Collision Mask")
 @export_flags_2d_physics var ray_cast_collision_mask: int = 1
@@ -16,7 +16,7 @@ func _ready() -> void:
 
 
 func _on_triggered(_body_rid: RID, body: Node2D, _body_shape_index: int, local_shape_index: int) -> void:
-	if body != Thunder._current_player:
+	if body != Thunder._current_player || icicle_width <= 0:
 		return
 	
 	var ray := RayCast2D.new()
@@ -38,7 +38,7 @@ func _on_triggered(_body_rid: RID, body: Node2D, _body_shape_index: int, local_s
 		Vector2(-icicle_creation_moving_direction * ((shape_size.x - icicle_width) / 2), shape_size.y / 2).rotated(global_rotation)
 	ray.force_raycast_update()
 	
-	while ray.is_colliding():
+	while icicle_width > 0 && ray.is_colliding():
 		Audio.play_sound(sound_ice_generation, self, false)
 		
 		var icicle := Icicle.instantiate()

@@ -77,6 +77,9 @@ func _on_ready_to_jump() -> void:
 	_anim.play(&"ready_to_jump", -1, 1.0)
 	
 	await _anim.animation_finished
+	if !is_instance_valid(p) || p != Thunder._current_player || !p.is_inside_tree() || p.is_queued_for_deletion():
+		_reset_jump()
+		return
 	dir = Thunder.Math.look_at(global_position, p.global_position, global_transform)
 	speed.x = absf(_speed_x) * dir
 	jump(jumping_speed)
@@ -84,13 +87,17 @@ func _on_ready_to_jump() -> void:
 	_anim.advance(0.1)
 	
 	await collided_floor
-	_waiting = true
-	_anim.stop()
-	_vis_enbl.enable_node_path = _vis_enbl_npth_cache
+	_reset_jump()
 	Audio.play_sound(sound_bump, self)
 	_speed_x = speed.x
 	speed.x = 0
 	_atk_itrvl.start(attack_period_interval)
+
+
+func _reset_jump() -> void:
+	_waiting = true
+	_anim.stop()
+	_vis_enbl.enable_node_path = _vis_enbl_npth_cache
 
 
 func can_jump() -> bool:

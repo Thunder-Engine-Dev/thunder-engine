@@ -36,7 +36,9 @@ func _on_bullet_launched() -> void:
 		return
 	
 	if player.completed: return
-	if Data.values.stopwatch > 0: return
+	if Data.values.stopwatch > 0:
+		interval.start(0.1)
+		return
 	
 	var dir_force_no_shoot: bool
 	dir = Thunder.Math.look_at(pos_bullet.global_position, player.global_position, pos_bullet.global_transform)
