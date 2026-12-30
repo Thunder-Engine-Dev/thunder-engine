@@ -1,5 +1,8 @@
 extends Transition
 
+const SCREEN_CENTER := Vector2(0.5, 0.5)
+const SCREEN_RECT := Rect2(Vector2.ZERO, Vector2.ONE)
+
 var paused: bool = false
 var speed_closing: float = 0.05
 var speed_opening: float = -0.05
@@ -23,7 +26,7 @@ func _ready() -> void:
 	# transition would otherwise leak its center/size into the next one for a frame.
 	if color_rect.material:
 		color_rect.material = color_rect.material.duplicate()
-	color_rect.material.set_shader_parameter(&"center", Vector2(0.5, 0.5))
+	_set_center(SCREEN_CENTER)
 	color_rect.material.set_shader_parameter(&"circle_size", circle * circle_multiplier)
 	#var rect = get_rect()
 	#color_rect.material.set_shader_parameter("screen_width", rect.size.x)
@@ -43,37 +46,41 @@ func cancel() -> void:
 	super.cancel()
 
 
-func _set_calculated_multiplier(ratio: Vector2) -> void:
-	var center = Vector2(0.5, 0.5)
-	var addition = center - ratio
-	var maximum = max(abs(addition.x), abs(addition.y))
-	circle_multiplier = 1 + maximum
+func _set_center(ratio: Vector2) -> void:
+	color_rect.material.set_shader_parameter(&"center", ratio)
+	var distance := (SCREEN_CENTER - ratio).abs()
+	circle_multiplier = 1.0 + maxf(distance.x, distance.y)
+
 
 ## Sets the center of transition on some node
 func on(ref: Variant, direct = false, unpause = false) -> Transition:
 	if cancelled || !is_instance_valid(color_rect):
 		return self
-	var value: Vector2
 	if ref is Node2D && is_instance_valid(ref):
-		value = Thunder.view.get_pos_ratio_in_screen(ref)
-		color_rect.material.set_shader_parameter(&"center", value)
-		_set_calculated_multiplier(value)
+		_set_center(Thunder.view.get_pos_ratio_in_screen(ref))
 		await get_tree().physics_frame
 		if cancelled || !is_inside_tree():
 			return self
-		if is_instance_valid(ref):
-			value = Thunder.view.get_pos_ratio_in_screen(ref)
-			color_rect.material.set_shader_parameter(&"center", value)
-			_set_calculated_multiplier(value)
+		var opening_on_player: bool = paused && unpause && _on_player_after_middle
+		var value := Thunder.view.get_pos_ratio_in_screen(ref) if is_instance_valid(ref) else SCREEN_CENTER
+		if opening_on_player && !SCREEN_RECT.has_point(value):
+			# A checkpoint can move the player before the camera updates its canvas transform.
+			# Retry after physics, but never let a stale position enlarge the opening circle.
+			await get_tree().process_frame
+			if cancelled || !is_inside_tree():
+				return self
+			if is_instance_valid(ref):
+				value = Thunder.view.get_pos_ratio_in_screen(ref)
+			if !SCREEN_RECT.has_point(value):
+				value = SCREEN_CENTER
+		if opening_on_player || is_instance_valid(ref):
+			_set_center(value)
 	elif ref is Vector2 && direct:
-		color_rect.material.set_shader_parameter(&"center", ref)
-		_set_calculated_multiplier(ref)
+		_set_center(ref)
 	elif ref is Vector2:
-		value = Thunder.view.get_pos_ratio_in_screen_by_pos(
+		_set_center(Thunder.view.get_pos_ratio_in_screen_by_pos(
 			get_viewport_transform(), get_viewport_rect().size, ref
-		)
-		color_rect.material.set_shader_parameter(&"center", value)
-		_set_calculated_multiplier(value)
+		))
 
 	if unpause:
 		paused = false
@@ -141,7 +148,7 @@ func _on_scene_ready_after_pause() -> void:
 	if _on_player_after_middle && is_instance_valid(pl):
 		on(pl)
 	else:
-		on(Vector2(0.5, 0.5), true)
+		on(SCREEN_CENTER, true)
 		await get_tree().physics_frame
 		if cancelled || !is_inside_tree():
 			return
