@@ -13,11 +13,15 @@ size = Vector2(30, 46)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rydo8"]
 atlas = ExtResource("4_rk6hd")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 32, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5hmcv"]
 atlas = ExtResource("4_rk6hd")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(32, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w8t32"]
+atlas = ExtResource("4_rk6hd")
+region = Rect2(64, 0, 32, 48)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_hp3pu"]
 animations = [{
@@ -27,10 +31,16 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_5hmcv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w8t32")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5hmcv")
 }],
 "loop": 1,
 "name": &"default",
-"speed": 6.0
+"speed": 10.0
 }]
 
 [node name="RobotPiranha" type="Node2D" unique_id=508658428]
@@ -78,13 +88,13 @@ debug_color = Color(0, 0.643137, 0.309804, 0.419608)
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=2025599357]
 z_index = -1
-position = Vector2(0, -32)
+position = Vector2(0, -24)
 sprite_frames = SubResource("SpriteFrames_hp3pu")
 autoplay = "default"
 metadata/_edit_group_ = true
 
 [node name="PointLight2D" type="PointLight2D" parent="Sprite" unique_id=1536506068]
-position = Vector2(0, 16)
+position = Vector2(0, 8)
 scale = Vector2(0.1, 0.1)
 color = Color(0.890196, 0, 0, 1)
 range_z_max = 0
