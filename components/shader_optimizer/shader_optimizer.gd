@@ -35,7 +35,7 @@ func _discover_shaders() -> void:
 
 func _scan_dir(dir_path: String) -> void:
 	var dir := DirAccess.open(dir_path)
-	if dir == null:
+	if dir == null || dir.file_exists(".gdignore"):
 		return
 
 	for file_name in dir.get_files():
