@@ -9,6 +9,6 @@ func _handle_select(mouse_input: bool = false) -> void:
 	)
 
 	get_parent().focused = false
-	var music = Audio._music_channels[0]
+	var music: AudioStreamPlayer = Audio._music_channels.get(0)
 	Audio.fade_music_1d_player(music, -40, 2.4, Tween.TRANS_LINEAR, true)
 	TransitionManager.transition_middle.connect(get_tree().quit)
